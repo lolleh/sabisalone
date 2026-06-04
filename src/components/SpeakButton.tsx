@@ -67,9 +67,6 @@ export default function SpeakButton({ text, lang, label }: Props) {
         if (selected) break
       }
     }
-    if (!selected) {
-      selected = voices.find(isMaleVoice) || voices[0] || null
-    }
     if (selected) utterance.voice = selected
 
     setSpeaking(true)
