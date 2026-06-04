@@ -58,14 +58,26 @@ export default function SpeakButton({ text, lang, label }: Props) {
 
     const voices = window.speechSynthesis.getVoices()
     let selected: SpeechSynthesisVoice | null = null
+
     if (locales) {
       for (const locale of locales) {
         const prefix = locale.split("-")[0]
-        const langVoices = voices.filter((v) => v.lang.startsWith(prefix))
-        if (langVoices.length === 0) continue
-        selected = langVoices.find(isMaleVoice) || langVoices[0]
+        selected = voices.find((v) => v.lang.startsWith(prefix) && isMaleVoice(v))
         if (selected) break
       }
+    }
+    if (!selected) {
+      selected = voices.find(isMaleVoice)
+    }
+    if (!selected && locales) {
+      for (const locale of locales) {
+        const prefix = locale.split("-")[0]
+        selected = voices.find((v) => v.lang.startsWith(prefix))
+        if (selected) break
+      }
+    }
+    if (!selected) {
+      selected = voices[0] || null
     }
     if (selected) utterance.voice = selected
 
