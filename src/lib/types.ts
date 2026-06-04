@@ -11,6 +11,7 @@ export interface Sentence {
   source: string
   target: string
   transliteration?: string
+  category?: string
 }
 
 export interface Language {
