@@ -6,11 +6,22 @@ interface Props {
   label?: string
 }
 
-const VOICE_LANG_MAP: Record<string, string> = {
-  chinese: "zh-CN",
-  spanish: "es-ES",
-  arabic: "ar-SA",
-  swahili: "sw-TZ",
+const VOICE_LANG_MAP: Record<string, string[]> = {
+  chinese: ["zh-CN", "zh", "cmn-CN"],
+  spanish: ["es-ES", "es"],
+  arabic: ["ar-SA", "ar"],
+  swahili: ["sw-TZ", "sw-KE", "sw"],
+}
+
+function isMaleVoice(v: SpeechSynthesisVoice): boolean {
+  const name = v.name.toLowerCase()
+  if (/male/i.test(name)) return true
+  if (/female/i.test(name)) return false
+  const maleNames = /\b(david|mark|george|james|john|daniel|robert|michael|paul|peter|alex|sam|kangkang|lihua|wang)\b/
+  const femaleNames = /\b(zira|hazel|susan|kate|anna|lisa|maria|sarah|emma|olivia|sophia|julia|nancy|mia|ella)\b/
+  if (maleNames.test(name)) return true
+  if (femaleNames.test(name)) return false
+  return null
 }
 
 export default function SpeakButton({ text, lang, label }: Props) {
@@ -38,21 +49,28 @@ export default function SpeakButton({ text, lang, label }: Props) {
     window.speechSynthesis.cancel()
 
     const utterance = new SpeechSynthesisUtterance(text)
-    const voiceLang = lang ? VOICE_LANG_MAP[lang] || lang : undefined
-    if (voiceLang) utterance.lang = voiceLang
+    const locales = lang ? VOICE_LANG_MAP[lang] || [lang] : undefined
+    if (locales) utterance.lang = locales[0]
 
     utterance.rate = 0.7
     utterance.pitch = 0.9
     utterance.volume = 1
 
     const voices = window.speechSynthesis.getVoices()
-    const maleVoice =
-      voices.find(
-        (v) =>
-          (voiceLang ? v.lang.startsWith(voiceLang.split("-")[0]) : true) &&
-          /male/i.test(v.name),
-      ) || voices.find((v) => (voiceLang ? v.lang.startsWith(voiceLang.split("-")[0]) : true))
-    if (maleVoice) utterance.voice = maleVoice
+    let selected: SpeechSynthesisVoice | null = null
+    if (locales) {
+      for (const locale of locales) {
+        const prefix = locale.split("-")[0]
+        const langVoices = voices.filter((v) => v.lang.startsWith(prefix))
+        if (langVoices.length === 0) continue
+        selected = langVoices.find(isMaleVoice) || langVoices[0]
+        if (selected) break
+      }
+    }
+    if (!selected) {
+      selected = voices.find(isMaleVoice) || voices[0] || null
+    }
+    if (selected) utterance.voice = selected
 
     setSpeaking(true)
     utterance.onend = () => setSpeaking(false)
