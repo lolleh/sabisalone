@@ -10,6 +10,7 @@ const VOICE_LANG_MAP: Record<string, string> = {
   chinese: "zh-CN",
   spanish: "es-ES",
   arabic: "ar-SA",
+  swahili: "sw-TZ",
 }
 
 export default function SpeakButton({ text, lang, label }: Props) {
