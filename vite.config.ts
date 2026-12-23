@@ -114,6 +114,40 @@ const AUDIO_DB_DIR = path.resolve(__dirname, 'data')
 const AUDIO_FILES_DIR = path.join(AUDIO_DB_DIR, 'audio')
 const AUDIO_DB_FILE = path.join(AUDIO_DB_DIR, 'audio-db.json')
 
+const ADMIN_USER = process.env.LANGLEARN_ADMIN_USER || 'admin'
+const ADMIN_PASSWORD = process.env.LANGLEARN_ADMIN_PASSWORD || 'admin123'
+const ADMIN_SESSIONS = new Map<string, { user: string; expires: number }>()
+
+function parseCookies(header: string | undefined) {
+  const out: Record<string, string> = {}
+  for (const part of (header || '').split(';')) {
+    const [k, ...rest] = part.trim().split('=')
+    if (!k) continue
+    out[k] = decodeURIComponent(rest.join('=') || '')
+  }
+  return out
+}
+
+function getAdminSession(req: any) {
+  const token = parseCookies(req.headers?.cookie).admin_session
+  if (!token) return null
+  const session = ADMIN_SESSIONS.get(token)
+  if (!session) return null
+  if (session.expires < Date.now()) {
+    ADMIN_SESSIONS.delete(token)
+    return null
+  }
+  return session
+}
+
+function requireAdmin(req: any, res: any): boolean {
+  if (getAdminSession(req)) return true
+  res.statusCode = 401
+  res.setHeader('Content-Type', 'application/json')
+  res.end(JSON.stringify({ error: 'unauthorized' }))
+  return false
+}
+
 function audioKey(lang: string, kind: string, id: string) {
   return `${lang}:${kind}:${id}`
 }
@@ -169,6 +203,51 @@ function extForMime(mime: string) {
 function audioDbPlugin(): Plugin {
   const middleware = async (req: any, res: any, next: () => void) => {
     const url = new URL(req.url || '/', 'http://localhost')
+
+    if (url.pathname === '/api/admin/login' && req.method === 'POST') {
+      try {
+        const body = await readBody(req, 1024 * 64)
+        const payload = JSON.parse(body.toString('utf8') || '{}') as { username?: string; password?: string }
+        const username = String(payload.username || '')
+        const password = String(payload.password || '')
+        if (username !== ADMIN_USER || password !== ADMIN_PASSWORD) {
+          res.statusCode = 401
+          res.setHeader('Content-Type', 'application/json')
+          res.end(JSON.stringify({ error: 'invalid-credentials' }))
+          return
+        }
+        const token = crypto.randomBytes(24).toString('hex')
+        ADMIN_SESSIONS.set(token, { user: username, expires: Date.now() + 1000 * 60 * 60 * 12 })
+        res.statusCode = 200
+        res.setHeader('Set-Cookie', `admin_session=${encodeURIComponent(token)}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${60 * 60 * 12}`)
+        res.setHeader('Content-Type', 'application/json')
+        res.end(JSON.stringify({ ok: true, user: username }))
+      } catch (err: any) {
+        res.statusCode = 400
+        res.setHeader('Content-Type', 'application/json')
+        res.end(JSON.stringify({ error: err?.message || 'bad-request' }))
+      }
+      return
+    }
+
+    if (url.pathname === '/api/admin/logout' && req.method === 'POST') {
+      const token = parseCookies(req.headers?.cookie).admin_session
+      if (token) ADMIN_SESSIONS.delete(token)
+      res.statusCode = 200
+      res.setHeader('Set-Cookie', 'admin_session=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0')
+      res.setHeader('Content-Type', 'application/json')
+      res.end(JSON.stringify({ ok: true }))
+      return
+    }
+
+    if (url.pathname === '/api/admin/session' && req.method === 'GET') {
+      const session = getAdminSession(req)
+      res.statusCode = 200
+      res.setHeader('Content-Type', 'application/json')
+      res.end(JSON.stringify({ authenticated: !!session, user: session?.user || null }))
+      return
+    }
+
     if (!url.pathname.startsWith('/api/audio')) return next()
 
     try {
@@ -197,6 +276,7 @@ function audioDbPlugin(): Plugin {
       }
 
       if (url.pathname === '/api/audio-db' && req.method === 'GET') {
+        if (!requireAdmin(req, res)) return
         const lang = url.searchParams.get('lang') || ''
         const db = readAudioDb()
         const entries = Object.values(db.entries).filter((e) => !lang || e.lang === lang)
@@ -207,6 +287,7 @@ function audioDbPlugin(): Plugin {
       }
 
       if (url.pathname === '/api/audio-db' && req.method === 'POST') {
+        if (!requireAdmin(req, res)) return
         const body = await readBody(req)
         const payload = JSON.parse(body.toString('utf8') || '{}') as {
           lang?: string; id?: string; kind?: string; text?: string; audioBase64?: string; mime?: string
@@ -249,6 +330,7 @@ function audioDbPlugin(): Plugin {
       }
 
       if (url.pathname === '/api/audio-db' && req.method === 'DELETE') {
+        if (!requireAdmin(req, res)) return
         const lang = url.searchParams.get('lang') || ''
         const id = url.searchParams.get('id') || ''
         const kind = url.searchParams.get('kind') || ''

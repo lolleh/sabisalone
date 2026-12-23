@@ -6,6 +6,7 @@ import LearnPage from "@/pages/LearnPage"
 import QuizPage from "@/pages/QuizPage"
 import ProgressPage from "@/pages/ProgressPage"
 import AdminPage from "@/pages/AdminPage"
+import AdminLoginPage from "@/pages/AdminLoginPage"
 
 export default function App() {
   return (
@@ -19,6 +20,7 @@ export default function App() {
             <Route path="/language/:slug/learn" element={<LearnPage />} />
             <Route path="/language/:slug/quiz" element={<QuizPage />} />
             <Route path="/progress" element={<ProgressPage />} />
+            <Route path="/admin/login" element={<AdminLoginPage />} />
             <Route path="/admin" element={<AdminPage />} />
           </Routes>
         </main>

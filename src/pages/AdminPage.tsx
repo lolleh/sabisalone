@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react"
+import { useNavigate } from "react-router-dom"
 import { languages } from "@/data"
 import SpeakButton from "@/components/SpeakButton"
 
@@ -22,6 +23,9 @@ async function blobToBase64(blob: Blob): Promise<string> {
 }
 
 export default function AdminPage() {
+  const navigate = useNavigate()
+  const [authUser, setAuthUser] = useState<string | null>(null)
+  const [authChecked, setAuthChecked] = useState(false)
   const [lang, setLang] = useState(languages[0]?.slug || "")
   const [kind, setKind] = useState<Kind>("word")
   const [query, setQuery] = useState("")
@@ -61,13 +65,39 @@ export default function AdminPage() {
 
   async function loadEntries(currentLang = lang) {
     const res = await fetch(`/api/audio-db?lang=${encodeURIComponent(currentLang)}`)
+    if (res.status === 401) {
+      navigate("/admin/login", { replace: true })
+      return
+    }
     const data = await res.json()
     const map: Record<string, Entry> = {}
     for (const e of data.entries || []) map[keyOf(e.lang, e.kind, e.id)] = e
     setEntries(map)
   }
 
-  useEffect(() => { loadEntries(lang).catch(() => setStatus("Failed to load audio database.")) }, [lang])
+  useEffect(() => {
+    (async () => {
+      try {
+        const res = await fetch("/api/admin/session")
+        const data = await res.json()
+        if (!data.authenticated) {
+          navigate("/admin/login", { replace: true })
+          return
+        }
+        setAuthUser(data.user || "admin")
+      } catch {
+        navigate("/admin/login", { replace: true })
+        return
+      } finally {
+        setAuthChecked(true)
+      }
+    })()
+  }, [navigate])
+
+  useEffect(() => {
+    if (!authChecked || !authUser) return
+    loadEntries(lang).catch(() => setStatus("Failed to load audio database."))
+  }, [lang, authChecked, authUser])
   useEffect(() => () => { if (draftUrl) URL.revokeObjectURL(draftUrl); streamRef.current?.getTracks().forEach(t => t.stop()) }, [draftUrl])
 
   function selectItem(item: Item) {
@@ -136,6 +166,7 @@ export default function AdminPage() {
       }),
     })
     const data = await res.json().catch(() => ({}))
+    if (res.status === 401) { navigate("/admin/login", { replace: true }); return }
     if (!res.ok) {
       setStatus(`Save failed: ${data.error || res.status}`)
       return
@@ -148,6 +179,7 @@ export default function AdminPage() {
     if (!confirm(`Delete custom audio for "${item.target}"?`)) return
     setStatus("Deleting...")
     const res = await fetch(`/api/audio-db?lang=${encodeURIComponent(lang)}&id=${encodeURIComponent(item.id)}&kind=${encodeURIComponent(item.kind)}`, { method: "DELETE" })
+    if (res.status === 401) { navigate("/admin/login", { replace: true }); return }
     if (!res.ok) { setStatus("Delete failed."); return }
     if (selected && selected.id === item.id && selected.kind === item.kind) {
       if (draftUrl) URL.revokeObjectURL(draftUrl)
@@ -157,14 +189,28 @@ export default function AdminPage() {
     await loadEntries(lang)
   }
 
+  async function logout() {
+    await fetch("/api/admin/logout", { method: "POST" }).catch(() => {})
+    navigate("/admin/login", { replace: true })
+  }
+
   const selectedKey = selected ? keyOf(lang, selected.kind, selected.id) : ""
   const selectedEntry = selectedKey ? entries[selectedKey] : undefined
 
+  if (!authChecked) return <div className="py-10 text-center text-gray-500">Checking admin session...</div>
+  if (!authUser) return null
+
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold text-gray-900">Audio Admin</h1>
-        <p className="mt-1 text-gray-600">Record or upload custom pronunciation audio. Saved audio overrides the default TTS for that word/sentence.</p>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900">Audio Admin</h1>
+          <p className="mt-1 text-gray-600">Record or upload custom pronunciation audio. Saved audio overrides the default TTS for that word/sentence.</p>
+        </div>
+        <div className="flex items-center gap-3 text-sm">
+          <span className="text-gray-500">Signed in as <span className="font-medium text-gray-800">{authUser}</span></span>
+          <button onClick={logout} className="rounded-lg border border-gray-300 px-3 py-1.5 text-gray-700 hover:bg-gray-50">Log out</button>
+        </div>
       </div>
 
       <div className="grid gap-3 rounded-xl border border-gray-200 bg-white p-4 md:grid-cols-4">
