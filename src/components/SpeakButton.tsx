@@ -9,13 +9,15 @@ interface Props {
 }
 
 const VOICE_LANG_MAP: Record<string, string[]> = {
-  chinese: ["zh-CN", "zh-Hans", "zh", "cmn-CN"],
-  spanish: ["es-ES", "es-419", "es"],
-  arabic: ["ar-SA", "ar-EG", "ar"],
-  swahili: ["sw-TZ", "sw-KE", "sw"],
-  "kenyan-swahili": ["sw-KE", "sw-TZ", "sw"],
   mende: ["men-SL", "men"],
+  temne: ["tem-SL", "tem"],
   krio: ["en-SL", "en-GB", "en-US", "en"],
+  fullah: ["ff-SN", "ff", "ful"],
+  limba: ["lia-SL", "lia"],
+  kono: ["kno-SL", "kno"],
+  kissi: ["kss-SL", "kss", "kqs"],
+  kuranko: ["knk-SL", "knk"],
+  mandingo: ["mnk-GM", "mnk", "man"],
 }
 
 function isMaleVoice(v: SpeechSynthesisVoice): boolean {
@@ -207,7 +209,6 @@ export default function SpeakButton({ text, lang, label, audioId, kind }: Props)
   }, [lang, playAudioBlob])
 
   const speak = useCallback(async () => {
-    if (!("speechSynthesis" in window)) return
     const run = ++runRef.current
     stopAudio()
     setError(null)
@@ -225,7 +226,8 @@ export default function SpeakButton({ text, lang, label, audioId, kind }: Props)
       ? text.replace(/[ɛè]/g, "e").replace(/[ɔò]/g, "o")
       : text
     const locales = lang ? VOICE_LANG_MAP[lang] || [lang] : undefined
-    const voice = locales ? pickVoice(window.speechSynthesis.getVoices(), locales) : null
+    const hasSpeech = "speechSynthesis" in window
+    const voice = locales && hasSpeech ? pickVoice(window.speechSynthesis.getVoices(), locales) : null
 
     let ok = false
     const override = await playOverride(run, unlocked)
@@ -235,7 +237,7 @@ export default function SpeakButton({ text, lang, label, audioId, kind }: Props)
     } else if (override === false) {
       ok = false
     } else {
-      if (voice || !locales) {
+      if (hasSpeech && (voice || !locales)) {
         ok = await speakWithBrowser(speakText, voice, locales, run)
       }
       if (runRef.current !== run) {
@@ -255,13 +257,13 @@ export default function SpeakButton({ text, lang, label, audioId, kind }: Props)
     if (!ok) setError("Audio unavailable")
   }, [text, lang, stopAudio, speakWithBrowser, playFallback, playOverride])
 
-  if (!("speechSynthesis" in window)) return null
+  // Keep button visible: browser speechSynthesis or the local /api/tts fallback may work.
 
   return (
     <button
       onClick={speak}
       disabled={speaking}
-      className="inline-flex items-center gap-1 rounded-lg bg-sl-blue-light px-2.5 py-1.5 text-sm font-medium text-sl-blue transition hover:bg-sl-blue hover:text-white disabled:opacity-50"
+      className="inline-flex items-center gap-1 rounded-lg bg-st-green/10 px-2.5 py-1.5 text-[11px] font-semibold text-st-green transition hover:bg-st-green hover:text-st-cream disabled:opacity-50"
       title={error || "Listen to pronunciation"}
     >
       {speaking ? (

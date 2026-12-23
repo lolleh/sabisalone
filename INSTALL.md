@@ -1,6 +1,6 @@
-# LangLearn - Installation Guide
+# SabiTok - Installation Guide
 
-LangLearn is a language learning web app for Chinese, Spanish, Arabic, Swahili, Kenyan Swahili, Sierra Leone Mende, and Sierra Leone Krio with flashcard, quiz, and voice pronunciation features. All progress is stored locally in your browser.
+SabiTok is a language learning web app for Sierra Leone languages (including Mende, Temne, Krio, Fullah, Limba, Kono, Kissi, Kuranko, and Mandingo) with flashcard, quiz, and voice pronunciation features. All progress is stored locally in your browser.
 
 ## Prerequisites
 
@@ -19,8 +19,8 @@ npm --version    # Should show 9.x or higher
 ### 1. Clone or Download
 
 ```bash
-git clone https://github.com/lolleh/LangLearn
-cd langlearn
+git clone https://github.com/lolleh/Sabi-Salone
+cd Sabi-Salone
 ```
 
 Or download and extract the ZIP file, then open a terminal in the extracted folder.
@@ -67,8 +67,8 @@ npm run preview
 Using Git Bash, PowerShell, or Command Prompt:
 
 ```bash
-git clone https://github.com/lolleh/LangLearn
-cd langlearn
+git clone https://github.com/lolleh/Sabi-Salone
+cd Sabi-Salone
 ```
 
 Or download and extract the ZIP file, then open a terminal (Command Prompt or PowerShell) in the extracted folder.
@@ -124,7 +124,7 @@ Then access the app at **http://your-server-ip:3000/**.
 
 The app uses the browser's built-in **Web Speech API** for voice pronunciation — no external API keys or downloads needed. It picks a voice that actually speaks the selected language (preferring a male voice) rather than forcing one voice for every language.
 
-When the browser has no voice for a language (common for Arabic and Swahili in Chrome on Linux), the app falls back to a local speech endpoint (`/api/tts`) served by the Vite dev/preview server using **espeak-ng**. On Linux, install it with:
+When the browser has no voice for a language, the app falls back to a local speech endpoint (`/api/tts`) served by the Vite dev/preview server using **espeak-ng**. On Linux, install it with:
 
 ```bash
 sudo apt install espeak-ng
@@ -143,6 +143,16 @@ python3 -m pip install --target .tts-pylibs "transformers<5" tokenizers safetens
 
 On the first Mende Listen click, `scripts/tts_mende.py` loads the 145 MB model from `.tts-cache/mms-tts-men` (downloading from Hugging Face if missing) and serves WAV audio on `127.0.0.1:5175`. CPU inference takes about 1–3 seconds per phrase, and results are cached.
 
+### Temne pronunciation (optional)
+
+No browser or espeak-ng voice exists for Temne. The app uses Meta's MMS Temne TTS model (`facebook/mms-tts-tem`, CC-BY-NC-4.0 — non-commercial use with attribution) through a local Python service started automatically by the Vite server. It uses the same Python dependencies as Mende above.
+
+On the first Temne Listen click, `scripts/tts_temne.py` (or the generic `scripts/tts_mms.py`) loads the model from `.tts-cache/mms-tts-tem` (downloading from Hugging Face if missing) and serves WAV audio on `127.0.0.1:5177`. CPU inference takes about 1–3 seconds per phrase, and results are cached.
+
+### Other local-language TTS (optional)
+
+Starter support is also wired for Fullah (`ful`), Limba (`lia`), Kono (`kno`), Kissi (`kss`), Kuranko (`knk`), and Mandingo (`mnk`) via Meta MMS models through `scripts/tts_mms.py`. These use the same Python dependencies and are downloaded/cached on first use (non-commercial CC-BY-NC-4.0 model license).
+
 If voice still doesn't work for a language:
 1. Make sure your device has text-to-speech voices installed for that language
 2. On **Windows**: Settings → Time & Language → Speech → Add voices
@@ -157,20 +167,3 @@ If voice still doesn't work for a language:
 - **Tailwind CSS 3** — Styling
 - **React Router** — Navigation
 - **Web Speech API** — Voice pronunciation
-
-## Project Structure
-
-```
-language-learner/
-├── public/           # Static assets (favicon, logo)
-├── src/
-│   ├── components/   # Reusable UI components
-│   ├── data/         # Word and sentence data per language
-│   ├── lib/          # Types and storage utilities
-│   └── pages/        # Route pages
-├── INSTALL.md        # This file
-└── README.md         # Project overview
-```
-
-## License
-

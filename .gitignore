@@ -15,6 +15,8 @@ dist-ssr
 .tts-pylibs
 .tts-venv
 data/audio-db.json
+data/audio-submissions.json
+data/users.json
 data/audio/
 
 # Editor directories and files

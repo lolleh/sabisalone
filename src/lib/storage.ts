@@ -73,9 +73,22 @@ export function recordSession(language: string, reviewed: number, correct: numbe
   saveProgress(p)
 }
 
+const LANG_ID_PREFIX: Record<string, string> = {
+  mende: "men",
+  krio: "kr",
+  temne: "tem",
+  fullah: "ful",
+  limba: "lim",
+  kono: "kon",
+  kissi: "kis",
+  kuranko: "kur",
+  mandingo: "man",
+}
+
 export function getLanguageStats(language: string) {
   const p = getProgress()
-  const langWords = Object.entries(p.words).filter(([id]) => id.startsWith(language.slice(0, 2)))
+  const prefix = LANG_ID_PREFIX[language] || language.slice(0, 2)
+  const langWords = Object.entries(p.words).filter(([id]) => id.startsWith(`${prefix}-`))
 
   const sessions = p.sessions.filter((s) => s.language === language)
   const totalReviewed = sessions.reduce((sum, s) => sum + s.wordsReviewed, 0)

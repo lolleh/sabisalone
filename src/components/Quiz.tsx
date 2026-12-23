@@ -27,13 +27,13 @@ export default function Quiz({ words, onComplete }: Props) {
   if (done || !current) {
     return (
       <div className="flex flex-col items-center gap-4 py-12">
-        <p className="text-2xl font-bold text-gray-800">Quiz Complete!</p>
-        <p className="text-lg text-gray-600">
+        <p className="text-2xl font-extrabold text-st-green">Quiz Complete!</p>
+        <p className="text-base font-semibold text-st-muted">
           {score} / {words.length} correct
         </p>
         <button
           onClick={() => onComplete(score, words.length)}
-          className="rounded-xl bg-sl-green px-6 py-2 text-white hover:bg-sl-green-dark"
+          className="rounded-xl bg-st-green px-6 py-3 text-sm font-bold text-st-cream hover:bg-st-green-2"
         >
           Finish
         </button>
@@ -57,11 +57,11 @@ export default function Quiz({ words, onComplete }: Props) {
   }
 
   return (
-    <div className="flex flex-col items-center gap-6">
-      <p className="text-sm text-gray-400">
+    <div className="flex w-full flex-col items-center gap-6">
+      <p className="text-xs font-bold text-st-muted">
         {index + 1} / {words.length}
       </p>
-      <p className="text-2xl font-semibold text-gray-800">What is "{current.source}"?</p>
+      <p className="text-center text-xl font-extrabold text-st-green">What is "{current.source}"?</p>
 
       {selected && (
         <SpeakButton text={current.target} lang={lang} audioId={current.id} kind="word" />
@@ -71,26 +71,26 @@ export default function Quiz({ words, onComplete }: Props) {
         {options.map((opt) => {
           const isCorrect = opt.id === current.id
           const isSelected = selected === opt.id
-          let cls = "rounded-xl border-2 p-4 text-center text-lg font-medium transition cursor-pointer"
+          let cls = "rounded-xl border-2 p-4 text-center text-lg font-semibold transition cursor-pointer"
           if (isSelected) {
-            cls += isCorrect ? " border-green-500 bg-green-50 text-green-700" : " border-red-500 bg-red-50 text-red-700"
+            cls += isCorrect ? " border-st-green bg-st-green-soft text-st-green" : " border-st-red bg-red-50 text-st-red"
           } else if (selected && isCorrect) {
-            cls += " border-green-500 bg-green-50 text-green-700"
+            cls += " border-st-green bg-st-green-soft text-st-green"
           } else {
-            cls += " border-gray-200 bg-white text-gray-700 hover:border-sl-green"
+            cls += " border-st-gold/20 bg-white text-st-ink hover:border-st-green"
           }
 
           return (
             <button key={opt.id} onClick={() => handleSelect(opt)} className={cls}>
-              <span className="text-xl">{opt.target}</span>
-              {opt.transliteration && <p className="mt-1 text-xs text-gray-400">{opt.transliteration}</p>}
+              <span className="text-lg">{opt.target}</span>
+              {opt.transliteration && <p className="mt-1 text-[11px] text-st-muted">{opt.transliteration}</p>}
             </button>
           )
         })}
       </div>
 
       {selected && (
-        <button onClick={next} className="rounded-xl bg-sl-green px-8 py-2 text-white hover:bg-sl-green-dark">
+        <button onClick={next} className="rounded-xl bg-st-green px-8 py-2.5 text-sm font-bold text-st-cream hover:bg-st-green-2">
           {index + 1 >= words.length ? "Finish" : "Next"}
         </button>
       )}

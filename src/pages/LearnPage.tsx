@@ -11,7 +11,7 @@ export default function LearnPage() {
   const [correct, setCorrect] = useState(0)
   const [done, setDone] = useState(false)
 
-  if (!lang || !slug) return <p className="text-center text-gray-500">Language not found</p>
+  if (!lang || !slug) return <p className="px-5 py-16 text-center text-sm text-st-muted">Language not found</p>
 
   const words = [...lang.words].sort(() => Math.random() - 0.5)
 
@@ -34,21 +34,16 @@ export default function LearnPage() {
 
   if (done) {
     return (
-      <div className="flex flex-col items-center gap-6 py-12">
-        <p className="text-3xl font-bold text-gray-800">Session Complete!</p>
-        <p className="text-lg text-gray-600">
-          {correct} / {words.length} correct
-        </p>
-        <div className="flex gap-4">
-          <Link
-            to={`/language/${slug}`}
-            className="rounded-xl bg-sl-green px-6 py-2 text-white hover:bg-sl-green-dark"
-          >
+      <div className="flex flex-col items-center gap-5 px-5 py-16 text-center">
+        <p className="text-2xl font-extrabold text-st-green">Session Complete!</p>
+        <p className="text-sm font-semibold text-st-muted">{correct} / {words.length} correct</p>
+        <div className="flex gap-3">
+          <Link to={`/language/${slug}`} className="rounded-xl bg-st-green px-5 py-2.5 text-sm font-bold text-st-cream">
             Back to Language
           </Link>
           <button
             onClick={() => { setIndex(0); setCorrect(0); setDone(false) }}
-            className="rounded-xl border-2 border-sl-green px-6 py-2 text-sl-blue hover:bg-sl-green-light"
+            className="rounded-xl border-2 border-st-green px-5 py-2.5 text-sm font-bold text-st-green"
           >
             Review Again
           </button>
@@ -58,13 +53,9 @@ export default function LearnPage() {
   }
 
   return (
-    <div className="flex flex-col items-center gap-6 py-8">
-      <Link to={`/language/${slug}`} className="self-start text-sm text-sl-blue hover:underline">
-        &larr; Back
-      </Link>
-      <p className="text-sm text-gray-400">
-        {index + 1} / {words.length}
-      </p>
+    <div className="flex flex-col items-center gap-6 px-5 py-8">
+      <Link to={`/language/${slug}`} className="self-start text-xs font-bold text-st-green">&larr; Back</Link>
+      <p className="text-xs font-semibold text-st-muted">{index + 1} / {words.length}</p>
       <Flashcard word={words[index]} lang={slug} onAnswer={handleAnswer} />
     </div>
   )

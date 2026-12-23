@@ -6,10 +6,10 @@ interface Props {
 
 export default function ProgressCard({ title, value, subtitle }: Props) {
   return (
-    <div className="rounded-xl border-2 border-gray-200 bg-white p-4 shadow-sm">
-      <p className="text-sm text-gray-500">{title}</p>
-      <p className="mt-1 text-3xl font-bold text-sl-green-dark">{value}</p>
-      {subtitle && <p className="mt-1 text-xs text-gray-400">{subtitle}</p>}
+    <div className="rounded-2xl border border-st-gold/20 bg-white p-4 shadow-sm">
+      <p className="text-[11px] font-semibold text-st-muted">{title}</p>
+      <p className="mt-1 text-2xl font-extrabold text-st-green">{value}</p>
+      {subtitle && <p className="mt-1 text-[10px] text-st-muted">{subtitle}</p>}
     </div>
   )
 }

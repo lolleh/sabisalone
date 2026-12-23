@@ -12,16 +12,16 @@ export default function Flashcard({ word, lang, onAnswer }: Props) {
   const [flipped, setFlipped] = useState(false)
 
   return (
-    <div className="flex flex-col items-center gap-6">
+    <div className="flex w-full flex-col items-center gap-5">
       <button
         onClick={() => setFlipped(!flipped)}
-        className="flex h-64 w-80 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-sl-green-light bg-white p-6 shadow-lg transition-transform hover:scale-[1.02]"
+        className="flex h-64 w-full max-w-[360px] cursor-pointer flex-col items-center justify-center rounded-3xl border-2 border-st-gold/40 bg-white p-6 shadow-lg transition-transform hover:scale-[1.02]"
       >
         {flipped ? (
           <div className="text-center">
-            <p className="text-4xl font-bold text-sl-green-dark">{word.target}</p>
+            <p className="text-3xl font-extrabold text-st-green">{word.target}</p>
             {word.transliteration && (
-              <p className="mt-2 text-lg text-gray-500 italic">{word.transliteration}</p>
+              <p className="mt-2 text-sm italic text-st-muted">{word.transliteration}</p>
             )}
             <div className="mt-4 flex justify-center">
               <SpeakButton text={word.target} lang={lang} audioId={word.id} kind="word" />
@@ -29,20 +29,20 @@ export default function Flashcard({ word, lang, onAnswer }: Props) {
           </div>
         ) : (
           <div className="text-center">
-            <p className="text-3xl font-semibold text-gray-800">{word.source}</p>
-            <p className="mt-2 text-sm text-gray-400">Tap to reveal</p>
+            <p className="text-3xl font-bold text-st-ink">{word.source}</p>
+            <p className="mt-2 text-xs font-medium text-st-muted">Tap to reveal</p>
           </div>
         )}
       </button>
 
       {flipped && (
-        <div className="flex gap-4">
+        <div className="flex gap-3">
           <button
             onClick={() => {
               setFlipped(false)
               onAnswer(false)
             }}
-            className="rounded-xl bg-red-500 px-6 py-2 text-white transition hover:bg-red-600"
+            className="rounded-xl bg-st-red px-5 py-2.5 text-sm font-bold text-white transition hover:opacity-90"
           >
             Still Learning
           </button>
@@ -51,7 +51,7 @@ export default function Flashcard({ word, lang, onAnswer }: Props) {
               setFlipped(false)
               onAnswer(true)
             }}
-            className="rounded-xl bg-green-500 px-6 py-2 text-white transition hover:bg-green-600"
+            className="rounded-xl bg-st-green px-5 py-2.5 text-sm font-bold text-st-cream transition hover:bg-st-green-2"
           >
             Got It
           </button>

@@ -23,23 +23,21 @@ export default function Pagination({ currentPage, totalPages, onPageChange }: Pr
       <button
         onClick={() => onPageChange(currentPage - 1)}
         disabled={currentPage <= 1}
-        className="rounded-lg px-3 py-1.5 text-sm text-gray-600 transition hover:bg-gray-200 disabled:opacity-30 disabled:hover:bg-transparent"
+        className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-st-muted transition hover:bg-st-sand disabled:opacity-30 disabled:hover:bg-transparent"
       >
         &larr; Prev
       </button>
       {pages.map((p, i) =>
         typeof p === "string" ? (
-          <span key={`ellipsis-${i}`} className="px-1 text-sm text-gray-400">
-            ...
-          </span>
+          <span key={`ellipsis-${i}`} className="px-1 text-xs text-st-muted">...</span>
         ) : (
           <button
             key={p}
             onClick={() => onPageChange(p)}
-            className={`min-w-[2rem] rounded-lg px-2 py-1.5 text-sm font-medium transition ${
+            className={`min-w-[1.9rem] rounded-lg px-2 py-1.5 text-xs font-bold transition ${
               p === currentPage
-                ? "bg-sl-green text-white"
-                : "text-gray-600 hover:bg-gray-200"
+                ? "bg-st-green text-st-cream"
+                : "text-st-muted hover:bg-st-sand"
             }`}
           >
             {p}
@@ -49,7 +47,7 @@ export default function Pagination({ currentPage, totalPages, onPageChange }: Pr
       <button
         onClick={() => onPageChange(currentPage + 1)}
         disabled={currentPage >= totalPages}
-        className="rounded-lg px-3 py-1.5 text-sm text-gray-600 transition hover:bg-gray-200 disabled:opacity-30 disabled:hover:bg-transparent"
+        className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-st-muted transition hover:bg-st-sand disabled:opacity-30 disabled:hover:bg-transparent"
       >
         Next &rarr;
       </button>

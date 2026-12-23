@@ -10,7 +10,7 @@ export default function QuizPage() {
   const [done, setDone] = useState(false)
   const [score, setScore] = useState(0)
 
-  if (!lang || !slug) return <p className="text-center text-gray-500">Language not found</p>
+  if (!lang || !slug) return <p className="px-5 py-16 text-center text-sm text-st-muted">Language not found</p>
 
   const words = [...lang.words].sort(() => Math.random() - 0.5).slice(0, 10)
 
@@ -25,15 +25,10 @@ export default function QuizPage() {
 
   if (done) {
     return (
-      <div className="flex flex-col items-center gap-6 py-12">
-        <p className="text-3xl font-bold text-gray-800">Quiz Complete!</p>
-        <p className="text-lg text-gray-600">
-          {score} / {words.length} correct
-        </p>
-        <Link
-          to={`/language/${slug}`}
-          className="rounded-xl bg-sl-green px-6 py-2 text-white hover:bg-sl-green-dark"
-        >
+      <div className="flex flex-col items-center gap-5 px-5 py-16 text-center">
+        <p className="text-2xl font-extrabold text-st-green">Quiz Complete!</p>
+        <p className="text-sm font-semibold text-st-muted">{score} / {words.length} correct</p>
+        <Link to={`/language/${slug}`} className="rounded-xl bg-st-green px-6 py-3 text-sm font-bold text-st-cream">
           Back to Language
         </Link>
       </div>
@@ -41,10 +36,8 @@ export default function QuizPage() {
   }
 
   return (
-    <div className="flex flex-col items-center gap-6 py-8">
-      <Link to={`/language/${slug}`} className="self-start text-sm text-sl-blue hover:underline">
-        &larr; Back
-      </Link>
+    <div className="flex flex-col items-center gap-6 px-5 py-8">
+      <Link to={`/language/${slug}`} className="self-start text-xs font-bold text-st-green">&larr; Back</Link>
       <Quiz words={words} lang={slug} onComplete={handleComplete} />
     </div>
   )

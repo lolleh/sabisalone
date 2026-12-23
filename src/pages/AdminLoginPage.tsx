@@ -20,7 +20,9 @@ export default function AdminLoginPage() {
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok) {
-        setError(data.error === "invalid-credentials" ? "Invalid username or password." : "Login failed.")
+        if (data.error === "invalid-credentials") setError("Invalid username or password.")
+        else if (data.error === "account-suspended") setError("This account is suspended. Contact a System Admin.")
+        else setError("Login failed.")
         return
       }
       navigate("/admin", { replace: true })
@@ -32,42 +34,42 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <div className="mx-auto max-w-md py-10">
-      <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-        <h1 className="text-2xl font-bold text-gray-900">Admin Login</h1>
-        <p className="mt-1 text-sm text-gray-600">Sign in to manage pronunciation audio overrides.</p>
-        <form onSubmit={onSubmit} className="mt-6 space-y-4">
-          <label className="block text-sm">
-            <span className="mb-1 block font-medium text-gray-700">Username</span>
+    <div className="px-5 py-10">
+      <div className="rounded-2xl border border-st-gold/20 bg-white p-5 shadow-sm">
+        <h1 className="text-xl font-extrabold text-st-green">Admin Login</h1>
+        <p className="mt-1 text-xs text-st-muted">Sign in to manage pronunciation audio overrides.</p>
+        <form onSubmit={onSubmit} className="mt-5 space-y-4">
+          <label className="block text-xs">
+            <span className="mb-1 block font-bold text-st-green">Username</span>
             <input
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              className="w-full rounded-lg border border-gray-300 px-3 py-2"
+              className="w-full rounded-lg border border-st-green/20 bg-st-cream px-3 py-2 text-sm outline-none focus:border-st-green"
               autoComplete="username"
               required
             />
           </label>
-          <label className="block text-sm">
-            <span className="mb-1 block font-medium text-gray-700">Password</span>
+          <label className="block text-xs">
+            <span className="mb-1 block font-bold text-st-green">Password</span>
             <input
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-lg border border-gray-300 px-3 py-2"
+              className="w-full rounded-lg border border-st-green/20 bg-st-cream px-3 py-2 text-sm outline-none focus:border-st-green"
               autoComplete="current-password"
               required
             />
           </label>
-          {error && <div className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
+          {error && <div className="rounded-lg bg-red-50 px-3 py-2 text-xs text-st-red">{error}</div>}
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-lg bg-sl-green px-4 py-2 font-medium text-white hover:bg-green-700 disabled:opacity-50"
+            className="w-full rounded-lg bg-st-green px-4 py-2.5 text-sm font-bold text-st-cream hover:bg-st-green-2 disabled:opacity-50"
           >
             {loading ? "Signing in..." : "Sign in"}
           </button>
         </form>
-        <p className="mt-4 text-xs text-gray-400">Default local credentials: <code>admin</code> / <code>admin123</code> (set <code>LANGLEARN_ADMIN_USER</code> / <code>LANGLEARN_ADMIN_PASSWORD</code> to override).</p>
+        <p className="mt-4 text-[10px] text-st-muted">System Admin and Audio Trainer accounts can sign in here. (Default seeded admin can be set with <code>SABITOK_ADMIN_USER</code> / <code>SABITOK_ADMIN_PASSWORD</code> before first user setup.)</p>
       </div>
     </div>
   )
