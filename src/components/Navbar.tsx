@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom"
 const links = [
   { href: "/", label: "Dashboard" },
   { href: "/progress", label: "Progress" },
+  { href: "/admin", label: "Admin" },
 ]
 
 export default function Navbar() {

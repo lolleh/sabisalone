@@ -1,6 +1,6 @@
 # LangLearn - Installation Guide
 
-LangLearn is a language learning web app for Chinese, Spanish, and Arabic with flashcard, quiz, and voice pronunciation features. All progress is stored locally in your browser.
+LangLearn is a language learning web app for Chinese, Spanish, Arabic, Swahili, Kenyan Swahili, Sierra Leone Mende, and Sierra Leone Krio with flashcard, quiz, and voice pronunciation features. All progress is stored locally in your browser.
 
 ## Prerequisites
 
@@ -122,16 +122,31 @@ Then access the app at **http://your-server-ip:3000/**.
 
 ## Voice Pronunciation
 
-The app uses the browser's built-in **Web Speech API** for voice pronunciation — no external API keys or downloads needed.
+The app uses the browser's built-in **Web Speech API** for voice pronunciation — no external API keys or downloads needed. It picks a voice that actually speaks the selected language (preferring a male voice) rather than forcing one voice for every language.
 
-- **Chrome/Edge**: Best support across all languages
-- **Firefox**: Good support
-- **Safari**: Limited language support for Arabic
+When the browser has no voice for a language (common for Arabic and Swahili in Chrome on Linux), the app falls back to a local speech endpoint (`/api/tts`) served by the Vite dev/preview server using **espeak-ng**. On Linux, install it with:
 
-If voice doesn't work for a language:
+```bash
+sudo apt install espeak-ng
+```
+
+Then restart `npm run dev` (or `npm run preview`). A static production build without the Vite server still uses the browser's Web Speech API only.
+
+### Mende pronunciation (optional)
+
+No browser or espeak-ng voice exists for Mende. The app uses Meta's MMS Mende TTS model (`facebook/mms-tts-men`, CC-BY-NC-4.0 — non-commercial use with attribution) through a local Python service started automatically by the Vite server. On Ubuntu:
+
+```bash
+sudo apt install python3-torch
+python3 -m pip install --target .tts-pylibs "transformers<5" tokenizers safetensors regex
+```
+
+On the first Mende Listen click, `scripts/tts_mende.py` loads the 145 MB model from `.tts-cache/mms-tts-men` (downloading from Hugging Face if missing) and serves WAV audio on `127.0.0.1:5175`. CPU inference takes about 1–3 seconds per phrase, and results are cached.
+
+If voice still doesn't work for a language:
 1. Make sure your device has text-to-speech voices installed for that language
 2. On **Windows**: Settings → Time & Language → Speech → Add voices
-3. On **Linux**: Install speech-dispatcher and language packs
+3. On **Linux**: Install `espeak-ng` (or speech-dispatcher and language packs)
 4. On **macOS**: System Settings → Accessibility → Spoken Content → System Voice
 
 ## Tech Stack

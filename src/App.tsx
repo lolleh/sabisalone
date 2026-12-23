@@ -5,6 +5,7 @@ import LanguagePage from "@/pages/LanguagePage"
 import LearnPage from "@/pages/LearnPage"
 import QuizPage from "@/pages/QuizPage"
 import ProgressPage from "@/pages/ProgressPage"
+import AdminPage from "@/pages/AdminPage"
 
 export default function App() {
   return (
@@ -18,6 +19,7 @@ export default function App() {
             <Route path="/language/:slug/learn" element={<LearnPage />} />
             <Route path="/language/:slug/quiz" element={<QuizPage />} />
             <Route path="/progress" element={<ProgressPage />} />
+            <Route path="/admin" element={<AdminPage />} />
           </Routes>
         </main>
         <footer className="border-t border-gray-200 bg-white py-4 text-center text-sm text-gray-400">

@@ -51,11 +51,15 @@ function ItemCard({
   target,
   transliteration,
   lang,
+  audioId,
+  kind,
 }: {
   source: string
   target: string
   transliteration?: string
   lang: string
+  audioId: string
+  kind: "word" | "sentence"
 }) {
   return (
     <div className="flex items-center justify-between rounded-lg border border-gray-200 bg-white p-3">
@@ -66,7 +70,7 @@ function ItemCard({
           <p className="text-sm italic text-gray-400">{transliteration}</p>
         )}
       </div>
-      <SpeakButton text={target} lang={lang} />
+      <SpeakButton text={target} lang={lang} audioId={audioId} kind={kind} />
     </div>
   )
 }
@@ -181,6 +185,8 @@ export default function LanguagePage() {
           {pagedWords.map((w) => (
             <ItemCard
               key={w.id}
+              audioId={w.id}
+              kind="word"
               source={w.source}
               target={w.target}
               transliteration={w.transliteration}
@@ -216,6 +222,8 @@ export default function LanguagePage() {
           {pagedSentences.map((s) => (
             <ItemCard
               key={s.id}
+              audioId={s.id}
+              kind="sentence"
               source={s.source}
               target={s.target}
               transliteration={s.transliteration}

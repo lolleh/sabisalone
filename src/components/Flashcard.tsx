@@ -24,7 +24,7 @@ export default function Flashcard({ word, lang, onAnswer }: Props) {
               <p className="mt-2 text-lg text-gray-500 italic">{word.transliteration}</p>
             )}
             <div className="mt-4 flex justify-center">
-              <SpeakButton text={word.target} lang={lang} />
+              <SpeakButton text={word.target} lang={lang} audioId={word.id} kind="word" />
             </div>
           </div>
         ) : (

@@ -64,7 +64,7 @@ export default function Quiz({ words, onComplete }: Props) {
       <p className="text-2xl font-semibold text-gray-800">What is "{current.source}"?</p>
 
       {selected && (
-        <SpeakButton text={current.target} lang={lang} />
+        <SpeakButton text={current.target} lang={lang} audioId={current.id} kind="word" />
       )}
 
       <div className="grid w-full max-w-md grid-cols-2 gap-3">

@@ -54,6 +54,21 @@ const LANG_THEMES: Record<string, { icon: typeof BookIcon; gradient: string; bor
     gradient: "from-green-500/10 via-yellow-500/10 to-green-500/10",
     border: "hover:border-yellow-500",
   },
+  "kenyan-swahili": {
+    icon: BookIcon,
+    gradient: "from-red-500/10 via-black/5 to-green-500/10",
+    border: "hover:border-red-500",
+  },
+  mende: {
+    icon: SparkleIcon,
+    gradient: "from-sl-blue/10 via-sl-green/10 to-sl-blue/10",
+    border: "hover:border-sl-blue",
+  },
+  krio: {
+    icon: SparkleIcon,
+    gradient: "from-sl-green/10 via-yellow-500/10 to-sl-blue/10",
+    border: "hover:border-sl-green",
+  },
 }
 
 export default function Home() {
@@ -99,7 +114,7 @@ export default function Home() {
             </h1>
           </div>
           <p className={`mx-auto mt-4 max-w-2xl text-center text-lg text-white/80 transition-all delay-100 duration-700 md:text-xl ${mounted ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"}`}>
-            Master Chinese, Spanish, Arabic, and Swahili with interactive flashcards, quizzes, and voice pronunciation
+            Master Chinese, Spanish, Arabic, Swahili, Kenyan Swahili, Mende, and Krio with interactive flashcards, quizzes, and voice pronunciation
           </p>
         </div>
       </div>
