@@ -150,10 +150,14 @@ async function main() {
   console.log(`\n2. Inserting ${statements.length} D1 rows...`)
   await execSqlStatements(statements)
 
-  console.log('\n3. Uploading curated/submission audio to R2...')
-  console.log(`  uploaded ${await uploadFiles(join(DATA_DIR, 'audio'), 'audio')} files`)
+  if (process.argv.includes('--skip-r2')) {
+    console.log('\n3. Skipping R2 upload (--skip-r2)')
+  } else {
+    console.log('\n3. Uploading curated/submission audio to R2...')
+    console.log(`  uploaded ${await uploadFiles(join(DATA_DIR, 'audio'), 'audio')} files`)
+  }
 
-  if (!process.argv.includes('--skip-tts') && existsSync(join(DATA_DIR, 'tts'))) {
+  if (!process.argv.includes('--skip-tts') && !process.argv.includes('--skip-r2') && existsSync(join(DATA_DIR, 'tts'))) {
     console.log('\n4. Uploading pre-generated TTS clips to R2...')
     console.log(`  uploaded ${await uploadFiles(join(DATA_DIR, 'tts'), 'tts')} files`)
   }
