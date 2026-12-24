@@ -8,7 +8,7 @@ export default function TribesPage() {
       <div className="flex h-[102px] items-end bg-st-green px-9 pb-[18px]">
         <div className="flex w-full items-end justify-between">
           <Link to="/" aria-label="Home" className="flex items-center">
-            <SabiLogo light />
+            <SabiLogo light imgClassName="h-16" />
           </Link>
         </div>
       </div>

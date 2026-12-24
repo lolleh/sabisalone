@@ -88,7 +88,7 @@ function WebPage() {
     <WebLayout>
         <section className="bg-gradient-to-br from-[#023E25] via-[#015327] to-[#0a5a32] text-st-cream">
           <div className="mx-auto flex max-w-6xl flex-col items-center px-4 py-14 text-center sm:px-6 sm:py-20">
-            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-st-gold">SabiTok web experience</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-st-gold">SabiSalone web experience</p>
             <h1 className="mt-4 max-w-3xl text-[clamp(2rem,6vw,3.5rem)] font-extrabold leading-[1.1] tracking-tight">
               Know Your Roots.
               <br />Speak Your Culture.
@@ -115,7 +115,7 @@ function WebPage() {
         </section>
 
         <section className="mx-auto max-w-6xl px-4 pb-14 sm:px-6">
-          <h2 className="text-2xl font-extrabold tracking-tight text-st-green">Explore SabiTok</h2>
+          <h2 className="text-2xl font-extrabold tracking-tight text-st-green">Explore SabiSalone</h2>
           <p className="mt-2 text-sm text-st-muted">Choose a module to begin your cultural journey.</p>
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {[

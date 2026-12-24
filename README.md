@@ -1,4 +1,4 @@
-# SabiTok
+# SabiSalone
 
 A language learning web application for Sierra Leone languages, with interactive flashcards, quizzes, and voice pronunciation — themed with Sierra Leone colors.
 

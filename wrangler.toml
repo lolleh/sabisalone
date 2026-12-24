@@ -1,4 +1,4 @@
-name = "sabitok"
+name = "sabisalone"
 main = "workers/index.ts"
 workers_dev = true
 

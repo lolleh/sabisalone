@@ -21,7 +21,7 @@ export default function Home() {
     <div className="flex flex-col pb-3">
       {/* Brand + taglines */}
       <header className="flex flex-col items-center px-5 pb-6 pt-5 text-center">
-        <SabiLogo className="scale-110" />
+        <SabiLogo imgClassName="h-16" />
         <h1 className="mt-4 text-[15px] font-extrabold tracking-tight text-st-green">
           Know Your Roots. Speak Your Culture.
         </h1>

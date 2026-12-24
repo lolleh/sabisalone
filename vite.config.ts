@@ -94,7 +94,7 @@ async function synthesize(text: string, lang: string): Promise<Buffer> {
   const cached = cache.get(key)
   if (cached) return cached
 
-  const file = path.join(os.tmpdir(), `sabitok-tts-${Date.now()}-${Math.random().toString(36).slice(2)}.wav`)
+  const file = path.join(os.tmpdir(), `sabisalone-tts-${Date.now()}-${Math.random().toString(36).slice(2)}.wav`)
   try {
     await execFileAsync('espeak-ng', [
       '-v', voice,
@@ -145,8 +145,8 @@ const AUDIO_DB_FILE = path.join(AUDIO_DB_DIR, 'audio-db.json')
 const AUDIO_SUBMISSIONS_FILE = path.join(AUDIO_DB_DIR, 'audio-submissions.json')
 const USERS_FILE = path.join(AUDIO_DB_DIR, 'users.json')
 
-const ADMIN_USER = process.env.SABITOK_ADMIN_USER || process.env.SABI_SALONE_ADMIN_USER || process.env.LANGLEARN_ADMIN_USER || 'admin'
-const ADMIN_PASSWORD = process.env.SABITOK_ADMIN_PASSWORD || process.env.SABI_SALONE_ADMIN_PASSWORD || process.env.LANGLEARN_ADMIN_PASSWORD || 'admin123'
+const ADMIN_USER = process.env.SABISALONE_ADMIN_USER || process.env.SABITOK_ADMIN_USER || process.env.LANGLEARN_ADMIN_USER || 'admin'
+const ADMIN_PASSWORD = process.env.SABISALONE_ADMIN_PASSWORD || process.env.SABITOK_ADMIN_PASSWORD || process.env.LANGLEARN_ADMIN_PASSWORD || 'admin123'
 const ADMIN_SESSIONS = new Map<string, { userId: string; username: string; role: UserRole; expires: number }>()
 
 function hashPassword(pw: string) {

@@ -1,6 +1,6 @@
-# SabiTok - Installation Guide
+# SabiSalone - Installation Guide
 
-SabiTok is a language learning web app for Sierra Leone languages (including Mende, Temne, Krio, Fullah, Limba, Kono, Kissi, Kuranko, and Mandingo) with flashcard, quiz, and voice pronunciation features. All progress is stored locally in your browser.
+SabiSalone is a language learning web app for Sierra Leone languages (including Mende, Temne, Krio, Fullah, Limba, Kono, Kissi, Kuranko, and Mandingo) with flashcard, quiz, and voice pronunciation features. All progress is stored locally in your browser.
 
 ## Prerequisites
 

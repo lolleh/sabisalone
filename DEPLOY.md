@@ -1,4 +1,4 @@
-# Deploying SabiTok to Cloudflare
+# Deploying SabiSalone to Cloudflare
 
 The app consists of a Vite-built React frontend (`dist/`) plus a Cloudflare Worker (`workers/index.ts`) that serves all `/api/*` routes. **All state lives in a single D1 database** (`sabitok-db`): metadata in relational tables and audio bytes in the `audio_blobs` table (D1 supports BLOBs up to 2 MB per row; the current curated/submission + generated TTS catalog is ~105 MB, well within the 500 MB free tier).
 
@@ -18,7 +18,7 @@ Local `npm run dev` still works unchanged: the Vite plugins in `vite.config.ts` 
    ```
    Copy the printed `database_id` into `wrangler.toml` (already filled in for this project).
 
-3. **Deploy the Worker once** so the `/api/admin/import-blob` endpoint is available for data import (the app is served at `https://sabitok.lollehvambaa.workers.dev`; add a custom domain/route once the zone exists in your Cloudflare account):
+3. **Deploy the Worker once** so the `/api/admin/import-blob` endpoint is available for data import (the app is served at `https://sabisalone.lollehvambaa.workers.dev` after deploy; add a custom domain/route once the zone exists in your Cloudflare account):
    ```bash
    npm run build && npx wrangler deploy
    ```
@@ -33,9 +33,9 @@ Local `npm run dev` still works unchanged: the Vite plugins in `vite.config.ts` 
 5. **Apply the schema and import existing data**
    ```bash
    npx wrangler d1 migrations apply sabitok-db --remote
-   SABITOK_ADMIN_PASSWORD=... node scripts/migrate-data.mjs --remote
+   SABISALONE_ADMIN_PASSWORD=... node scripts/migrate-data.mjs --remote
    ```
-   This seeds users, curated audio entries, submissions, and uploads `data/audio/*` (plus generated `data/tts/*` if present) into `audio_blobs`. Pass the same `SABITOK_ADMIN_PASSWORD` (and `SABITOK_ADMIN_USER` if changed) used for the Worker secret — the migration script updates the imported `admin` row in D1 to that password so you can log in to the deployed admin panel. It is idempotent and can be re-run to upload more clips.
+   This seeds users, curated audio entries, submissions, and uploads `data/audio/*` (plus generated `data/tts/*` if present) into `audio_blobs`. Pass the same `SABISALONE_ADMIN_PASSWORD` (and `SABISALONE_ADMIN_USER` if changed) used for the Worker secret — the migration script updates the imported `admin` row in D1 to that password so you can log in to the deployed admin panel. It is idempotent and can be re-run to upload more clips.
 
 6. **Deploy**
    Push to GitHub: Cloudflare Workers Builds runs `npm run build` then `npx wrangler deploy` automatically. Or deploy manually with `npm run build && npx wrangler deploy`.
@@ -47,7 +47,7 @@ Cloudflare cannot run Python, PyTorch, or `espeak-ng`, so `/api/tts` serves **pr
 ```bash
 # Prerequisites: python3 with .tts-pylibs (see INSTALL.md), espeak-ng for Krio
 node scripts/generate-tts.mjs                                   # generates data/tts/<lang>/<hash>.wav
-SABITOK_ADMIN_PASSWORD=... node scripts/migrate-data.mjs --remote # imports data/tts/* into D1
+SABISALONE_ADMIN_PASSWORD=... node scripts/migrate-data.mjs --remote # imports data/tts/* into D1
 ```
 
 - First run downloads the Meta MMS models (~145 MB each) into `.tts-cache/` and takes ~1–2 hours on CPU for all 2,065 clips; subsequent runs skip existing files.

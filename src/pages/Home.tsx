@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom"
 import { CategoryArt, ExploreHeroArt, type CategoryKind } from "@/components/Illustrations"
-import sabitokLogo from "@/assets/sabitok-logo-wide.png"
+import sabisaloneLogo from "@/assets/sabisalone-logo-wide.png"
 
 type ModuleCard = {
   name: string
@@ -25,9 +25,9 @@ export default function Home() {
   return (
     <div className="flex h-full min-h-full flex-col overflow-hidden bg-st-cream">
       {/* Top app bar */}
-      <div className="flex h-[72px] shrink-0 items-end bg-[#FCF5EA] px-8 pb-2">
+      <div className="flex h-[80px] shrink-0 items-end bg-[#FCF5EA] px-8 pb-2">
         <div className="flex w-full items-end justify-between">
-          <img src={sabitokLogo} alt="SabiTok" className="h-14 w-auto object-contain" />
+          <img src={sabisaloneLogo} alt="SabiSalone" className="h-16 w-auto object-contain" />
           <div className="flex items-center gap-3 pb-1">
             <span className="grid grid-cols-2 gap-1" aria-hidden="true">
               <span className="h-1.5 w-1.5 rounded-full bg-st-green/50" />

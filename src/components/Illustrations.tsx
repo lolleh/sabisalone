@@ -1,5 +1,5 @@
 import type { SVGProps } from "react"
-import logoWide from "@/assets/sabitok-logo-wide.png"
+import logoWide from "@/assets/sabisalone-logo-wide.png"
 
 type ArtProps = SVGProps<SVGSVGElement>
 
@@ -13,13 +13,13 @@ const sky = "#CFE6F5"
 const red = "#B62B1F"
 const cream = "#FCF5EA"
 
-export function SabiLogo({ light = false, large = false, className = "" }: { light?: boolean; large?: boolean; className?: string }) {
+export function SabiLogo({ light = false, large = false, className = "", imgClassName = "" }: { light?: boolean; large?: boolean; className?: string; imgClassName?: string }) {
   return (
     <div className={`inline-flex items-center ${className}`}>
       <img
         src={logoWide}
-        alt="SabiTok"
-        className={`${large ? "h-20" : "h-9"} w-auto shrink-0 object-contain`}
+        alt="SabiSalone"
+        className={`${imgClassName || (large ? "h-20" : "h-9")} w-auto shrink-0 object-contain`}
       />
     </div>
   )

@@ -6,8 +6,8 @@ import { readFileSync } from 'fs'
 import { join } from 'path'
 
 const base = process.argv[2] || 'http://127.0.0.1:8787'
-const adminUser = process.env.SABITOK_ADMIN_USER || 'admin'
-const adminPass = process.env.SABITOK_ADMIN_PASSWORD || 'admin123'
+const adminUser = process.env.SABISALONE_ADMIN_USER || process.env.SABITOK_ADMIN_USER || 'admin'
+const adminPass = process.env.SABISALONE_ADMIN_PASSWORD || process.env.SABITOK_ADMIN_PASSWORD || 'admin123'
 
 let cookie = ''
 let failures = 0

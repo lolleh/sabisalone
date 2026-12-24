@@ -201,7 +201,7 @@ async function main() {
       mmsChild?.kill('SIGTERM')
     }
   }
-  console.log('\nDone. Run `SABITOK_ADMIN_PASSWORD=... node scripts/migrate-data.mjs --remote` to import clips into D1.')
+  console.log('\nDone. Run `SABISALONE_ADMIN_PASSWORD=... node scripts/migrate-data.mjs --remote` to import clips into D1.')
 }
 
 main().catch((err) => {

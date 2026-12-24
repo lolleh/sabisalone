@@ -5,9 +5,9 @@
 //
 // Usage:
 //   node scripts/migrate-data.mjs --local                 # needs `npx wrangler dev --local` running
-//   node scripts/migrate-data.mjs --remote                # uses https://sabitok.lollehvambaa.workers.dev
+//   node scripts/migrate-data.mjs --remote                # uses https://sabisalone.lollehvambaa.workers.dev
 //   node scripts/migrate-data.mjs --remote --skip-tts     # metadata + curated audio only
-//   SABITOK_ADMIN_PASSWORD=... node scripts/migrate-data.mjs --remote
+//   SABISALONE_ADMIN_PASSWORD=... node scripts/migrate-data.mjs --remote
 //
 // Safe to re-run: D1 metadata inserts use INSERT OR IGNORE and blobs overwrite the same keys.
 
@@ -23,10 +23,10 @@ const remote = target === '--remote'
 const base = (() => {
   const i = process.argv.indexOf('--url')
   return i >= 0 ? process.argv[i + 1].replace(/\/$/, '')
-    : remote ? 'https://sabitok.lollehvambaa.workers.dev' : 'http://127.0.0.1:8787'
+    : remote ? 'https://sabisalone.lollehvambaa.workers.dev' : 'http://127.0.0.1:8787'
 })()
-const adminUser = process.env.SABITOK_ADMIN_USER || 'admin'
-const adminPass = process.env.SABITOK_ADMIN_PASSWORD || 'admin123'
+const adminUser = process.env.SABISALONE_ADMIN_USER || process.env.SABITOK_ADMIN_USER || 'admin'
+const adminPass = process.env.SABISALONE_ADMIN_PASSWORD || process.env.SABITOK_ADMIN_PASSWORD || 'admin123'
 
 function runWrangler(args, opts = {}) {
   return new Promise((resolve, reject) => {
@@ -87,7 +87,7 @@ async function execSqlStatements(statements) {
   const chunkSize = 60
   for (let i = 0; i < statements.length; i += chunkSize) {
     const chunk = statements.slice(i, i + chunkSize)
-    const tmp = join('/tmp', `sabitok-migrate-${process.pid}-${i}.sql`)
+    const tmp = join('/tmp', `sabisalone-migrate-${process.pid}-${i}.sql`)
     writeFileSync(tmp, chunk.join('\n') + '\n', 'utf8')
     try {
       await runWrangler(['d1', 'execute', DB, target, '--file', tmp], { quiet: true })
@@ -109,7 +109,7 @@ async function login() {
     body: JSON.stringify({ username: adminUser, password: adminPass }),
   })
   const data = await res.json()
-  if (!res.ok) throw new Error(`admin login failed (${res.status}): ${JSON.stringify(data)}. Set SABITOK_ADMIN_USER / SABITOK_ADMIN_PASSWORD if you changed the defaults.`)
+  if (!res.ok) throw new Error(`admin login failed (${res.status}): ${JSON.stringify(data)}. Set SABISALONE_ADMIN_USER / SABISALONE_ADMIN_PASSWORD if you changed the defaults.`)
   return res.headers.get('Set-Cookie')?.split(';')[0] || ''
 }
 
@@ -204,8 +204,8 @@ async function main() {
 
   // data/users.json contains legacy SHA-256 hashes; if the deployment uses an
   // ADMIN_PASSWORD secret, align the imported admin account with that password.
-  if (process.env.SABITOK_ADMIN_PASSWORD) {
-    const hash = await hashPassword(process.env.SABITOK_ADMIN_PASSWORD)
+  if (process.env.SABISALONE_ADMIN_PASSWORD || process.env.SABITOK_ADMIN_PASSWORD) {
+    const hash = await hashPassword(process.env.SABISALONE_ADMIN_PASSWORD || process.env.SABITOK_ADMIN_PASSWORD)
     statements.push(
       `UPDATE users SET password_hash = ${sqlStr(hash)}, updated_at = ${sqlStr(new Date().toISOString())} ` +
       `WHERE username = ${sqlStr(adminUser)} COLLATE NOCASE;`,

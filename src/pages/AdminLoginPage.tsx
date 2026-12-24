@@ -69,7 +69,7 @@ export default function AdminLoginPage() {
             {loading ? "Signing in..." : "Sign in"}
           </button>
         </form>
-        <p className="mt-4 text-[10px] text-st-muted">System Admin and Audio Trainer accounts can sign in here. (Default seeded admin can be set with <code>SABITOK_ADMIN_USER</code> / <code>SABITOK_ADMIN_PASSWORD</code> before first user setup.)</p>
+        <p className="mt-4 text-[10px] text-st-muted">System Admin and Audio Trainer accounts can sign in here. (Default seeded admin can be set with <code>SABISALONE_ADMIN_USER</code> / <code>SABISALONE_ADMIN_PASSWORD</code> before first user setup.)</p>
       </div>
     </div>
   )
