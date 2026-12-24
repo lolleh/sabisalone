@@ -481,7 +481,9 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
   // ---- Pre-generated TTS clips ----
   if (path === '/api/tts' && method === 'GET') {
     const lang = (url.searchParams.get('lang') || '').toLowerCase()
-    const text = (url.searchParams.get('text') || '').replace(/[\x00-\x1f\x7f]/g, '').trim().slice(0, 300)
+    const raw = (url.searchParams.get('text') || '').replace(/[\x00-\x1f\x7f]/g, '').trim().slice(0, 300)
+    // Match scripts/generate-tts.mjs: Krio ɛ/è → e and ɔ/ò → o.
+    const text = lang === 'krio' ? raw.replace(/[ɛè]/g, 'e').replace(/[ɔò]/g, 'o') : raw
     if (!lang || !text || (!MMS_LANGS.has(lang) && lang !== 'krio')) {
       return json({ error: 'tts-unavailable' }, 400)
     }
