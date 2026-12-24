@@ -234,9 +234,9 @@ export default function SpeakButton({ text, lang, label, audioId, kind }: Props)
     if (runRef.current !== run) return
     if (override === true) {
       ok = true
-    } else if (override === false) {
-      ok = false
     } else {
+      // No curated recording, or the browser couldn't decode it (e.g. WebM/Opus
+      // on Safari): still try browser speech and the pre-generated TTS clip.
       if (hasSpeech && (voice || !locales)) {
         ok = await speakWithBrowser(speakText, voice, locales, run)
       }
