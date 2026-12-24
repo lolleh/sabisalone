@@ -101,7 +101,8 @@ async function main() {
 
   res = await req('/api/tts?lang=krio&text=' + encodeURIComponent('Kushɛ'))
   const isWav = res.headers.get('content-type')?.includes('audio/wav')
-  check('TTS clip (if generated)', res.status === 404 || (res.status === 200 && isWav), `status=${res.status}`)
+  const wavBytes = res.status === 200 ? (await res.arrayBuffer()).byteLength : 0
+  check('TTS clip (if generated)', res.status === 404 || (res.status === 200 && isWav && wavBytes > 0), `status=${res.status}`)
 
   res = await req('/api/admin/logout', { method: 'POST' })
   check('logout', res.status === 200)
