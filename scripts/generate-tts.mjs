@@ -123,21 +123,12 @@ async function startMms(lang) {
   return child
 }
 
-async function synthesizeMms(cfg, text) {
-  // First call loads the model; give it plenty of time to download on first run.
-  for (let attempt = 0; attempt < 3; attempt++) {
-    try {
-      const res = await fetch(`http://127.0.0.1:${cfg.port}/synthesize?text=${encodeURIComponent(text)}`, {
-        signal: AbortSignal.timeout(600_000),
-      })
-      if (!res.ok) throw new Error(`MMS synthesis failed for "${text}" (${res.status})`)
-      return Buffer.from(await res.arrayBuffer())
-    } catch (err) {
-      if (attempt === 2) throw err
-      console.error(`  retrying "${text}" (${err.message})`)
-      await new Promise((r) => setTimeout(r, 2000))
-    }
-  }
+async function synthesizeMms(cfg, text, timeoutMs = 60_000) {
+  const res = await fetch(`http://127.0.0.1:${cfg.port}/synthesize?text=${encodeURIComponent(text)}`, {
+    signal: AbortSignal.timeout(timeoutMs),
+  })
+  if (!res.ok) throw new Error(`MMS synthesis failed for "${text}" (${res.status})`)
+  return Buffer.from(await res.arrayBuffer())
 }
 
 async function main() {
@@ -170,18 +161,26 @@ async function main() {
       }
       let done = 0
       let failed = 0
-      for (const it of pending) {
+      for (let idx = 0; idx < pending.length; idx++) {
+        const it = pending[idx]
         const outFile = join(langDir, `${it.hash}.wav`)
         try {
           if (lang === 'krio') {
             await synthesizeKrio(it.clean, outFile)
           } else {
-            writeFileSync(outFile, await synthesizeMms(MMS[lang], it.clean))
+            // First call loads the model (downloads ~145 MB on first run); give it 5 min.
+            writeFileSync(outFile, await synthesizeMms(MMS[lang], it.clean, idx === 0 ? 300_000 : 60_000))
           }
           done++
         } catch (err) {
           failed++
           console.error(`  ! "${it.text}": ${err.message}`)
+          // If the very first clip failed, the model couldn't be loaded (network/cache issue);
+          // don't spend minutes timing out on every remaining clip of this language.
+          if (idx === 0 && lang !== 'krio') {
+            console.error(`  skipping ${lang}: model unavailable. Re-run this script when Hugging Face is reachable.`)
+            break
+          }
         }
         if ((done + failed) % 25 === 0 || done + failed === pending.length) {
           console.log(`  ${done + failed}/${pending.length} (${failed} failed)`)
