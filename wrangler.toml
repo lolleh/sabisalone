@@ -1,4 +1,5 @@
 name = "sabitok"
+main = "workers/index.ts"
 workers_dev = true
 route = "sabitok.lolleh.dev/*"
 
@@ -6,4 +7,18 @@ compatibility_date = "2026-12-17"
 
 [assets]
   directory = "./dist"
+  binding = "ASSETS"
   not_found_handling = "single-page-application"
+
+[[d1_databases]]
+  binding = "DB"
+  database_name = "sabitok-db"
+  database_id = "REPLACE_WITH_D1_DATABASE_ID"
+  migrations_dir = "migrations"
+
+[[r2_buckets]]
+  binding = "AUDIO"
+  bucket_name = "sabitok-audio"
+
+[vars]
+  ADMIN_USER = "admin"

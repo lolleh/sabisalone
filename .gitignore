@@ -20,6 +20,7 @@ data/audio-db.json
 data/audio-submissions.json
 data/users.json
 data/audio/
+data/tts/
 
 # Editor directories and files
 .vscode/*
