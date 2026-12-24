@@ -38,11 +38,11 @@ A language learning web application for Sierra Leone languages, with interactive
 
 ## Getting Started
 
-See [INSTALL.md](./INSTALL.md) for local installation instructions, and [DEPLOY.md](./DEPLOY.md) for Cloudflare deployment (Worker + D1 + R2).
+See [INSTALL.md](./INSTALL.md) for local installation instructions, and [DEPLOY.md](./DEPLOY.md) for Cloudflare deployment (Worker + D1).
 
 ## Cloudflare Deployment
 
-The deployed app includes the full admin panel, audio uploads/reviews, and pre-generated pronunciation clips served by a Cloudflare Worker with D1 + R2. See [DEPLOY.md](./DEPLOY.md) for one-time resource setup, data migration, and TTS generation.
+The deployed app includes the full admin panel, audio uploads/reviews, and pre-generated pronunciation clips served by a Cloudflare Worker backed by D1. See [DEPLOY.md](./DEPLOY.md) for one-time resource setup, data migration, and TTS generation.
 
 ## Acknowledgments
 

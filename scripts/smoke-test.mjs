@@ -63,7 +63,7 @@ async function main() {
   if (first) {
     res = await req(`/api/audio/resolve?lang=${first.lang}&id=${first.id}&kind=${first.kind}`)
     const buf = await res.arrayBuffer()
-    check('resolve curated audio from R2', res.status === 200 && buf.byteLength > 0, `status=${res.status}`)
+    check('resolve curated audio from D1', res.status === 200 && buf.byteLength > 0, `status=${res.status}`)
   }
 
   // Upload a submission using a tiny generated WAV
@@ -85,7 +85,7 @@ async function main() {
     check('create audio submission', res.status === 200 && !!sub.submission?.sid, JSON.stringify(sub))
     if (sub.submission?.sid) {
       res = await req(`/api/audio/resolve-submission?lang=krio&id=smoke-test&kind=word&sid=${sub.submission.sid}`)
-      check('resolve submission audio from R2', res.status === 200 && (await res.arrayBuffer()).byteLength > 0)
+      check('resolve submission audio from D1', res.status === 200 && (await res.arrayBuffer()).byteLength > 0)
       res = await req('/api/audio-db/select', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

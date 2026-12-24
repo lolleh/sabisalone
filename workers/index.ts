@@ -3,7 +3,6 @@
 export interface Env {
   ASSETS: Fetcher
   DB: D1Database
-  AUDIO: R2Bucket
   ADMIN_USER?: string
   ADMIN_PASSWORD?: string
 }
@@ -54,6 +53,8 @@ type AudioSubmission = {
 
 const SESSION_TTL_MS = 12 * 60 * 60 * 1000
 const MAX_AUDIO_BYTES = 20 * 1024 * 1024
+// D1 maximum BLOB/row size is 2,000,000 bytes; leave headroom for metadata.
+const MAX_BLOB_BYTES = 1_500_000
 const MAX_JSON_BYTES = 64 * 1024
 
 const MMS_LANGS = new Set([
@@ -251,21 +252,49 @@ function submissionFromRow(row: Record<string, unknown>): AudioSubmission {
   }
 }
 
-async function serveR2Audio(env: Env, file: string, fallbackMime: string, cacheControl: string): Promise<Response> {
-  const obj = await env.AUDIO.get(`audio/${file}`)
-  if (!obj) return new Response('not-found', { status: 404 })
-  return new Response(obj.body, {
-    status: 200,
-    headers: {
-      'Content-Type': obj.httpMetadata?.contentType || fallbackMime || 'application/octet-stream',
-      'Cache-Control': cacheControl,
-    },
-  })
+// D1 returns BLOB columns as ArrayBuffer in production, but Miniflare's local
+// RPC can surface them as array-like objects of byte values. Normalize both.
+function blobToBytes(data: unknown): Uint8Array {
+  if (data instanceof Uint8Array) return data
+  if (data instanceof ArrayBuffer) return new Uint8Array(data)
+  if (ArrayBuffer.isView(data)) return new Uint8Array(data.buffer, data.byteOffset, data.byteLength)
+  if (data && typeof data === 'object' && 'length' in data && typeof (data as { length: unknown }).length === 'number') {
+    return Uint8Array.from(data as ArrayLike<number>)
+  }
+  if (typeof data === 'string') return Uint8Array.from(atob(data), (c) => c.charCodeAt(0))
+  return new Uint8Array(0)
 }
 
-async function putAudio(env: Env, file: string, data: Uint8Array | ArrayBuffer, mime: string): Promise<void> {
-  await env.AUDIO.put(`audio/${file}`, data as ArrayBuffer, {
-    httpMetadata: { contentType: mime },
+async function getAudioBlob(env: Env, key: string): Promise<{ mime: string; data: Uint8Array } | null> {
+  const row = await env.DB.prepare('SELECT mime, data FROM audio_blobs WHERE key = ?')
+    .bind(key).first<{ mime: string; data: unknown }>()
+  if (!row || !row.data) return null
+  const bytes = blobToBytes(row.data)
+  return bytes.length ? { mime: row.mime, data: bytes } : null
+}
+
+async function putAudioBlob(env: Env, key: string, data: Uint8Array | ArrayBuffer, mime: string): Promise<void> {
+  if (data.byteLength > MAX_BLOB_BYTES) throw new Error('audio-too-large')
+  const now = new Date().toISOString()
+  await env.DB.prepare(`
+    INSERT INTO audio_blobs (key, mime, data, updated_at) VALUES (?, ?, ?, ?)
+    ON CONFLICT(key) DO UPDATE SET mime = excluded.mime, data = excluded.data, updated_at = excluded.updated_at
+  `).bind(key, mime, data as ArrayBuffer, now).run()
+}
+
+async function deleteAudioBlob(env: Env, key: string): Promise<void> {
+  await env.DB.prepare('DELETE FROM audio_blobs WHERE key = ?').bind(key).run()
+}
+
+async function serveAudioBlob(env: Env, key: string, fallbackMime: string, cacheControl: string): Promise<Response> {
+  const blob = await getAudioBlob(env, key)
+  if (!blob) return new Response('not-found', { status: 404 })
+  return new Response(blob.data, {
+    status: 200,
+    headers: {
+      'Content-Type': blob.mime || fallbackMime || 'application/octet-stream',
+      'Cache-Control': cacheControl,
+    },
   })
 }
 
@@ -425,6 +454,27 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
     }
   }
 
+  // ---- Blob import (used by scripts/migrate-data.mjs) ----
+  if (path === '/api/admin/import-blob' && method === 'POST') {
+    const auth = await requireAuth(request, env, ['system_admin'])
+    if (auth instanceof Response) return auth
+    try {
+      const payload = await readJson(request, MAX_BLOB_BYTES * 2)
+      const key = String(payload.key || '')
+      const mime = String(payload.mime || 'application/octet-stream')
+      const base64 = String(payload.dataBase64 || '')
+      if (!key || !base64 || !/^(audio|tts)\/[a-zA-Z0-9._/-]+$/.test(key)) {
+        return json({ error: 'invalid-fields' }, 400)
+      }
+      const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))
+      if (!bytes.length || bytes.byteLength > MAX_BLOB_BYTES) return json({ error: 'invalid-audio-size' }, 400)
+      await putAudioBlob(env, key, bytes, mime)
+      return json({ ok: true, key, bytes: bytes.byteLength })
+    } catch (err) {
+      return json({ error: err instanceof Error ? err.message : 'import-failed' }, 400)
+    }
+  }
+
   // ---- Pre-generated TTS clips ----
   if (path === '/api/tts' && method === 'GET') {
     const lang = (url.searchParams.get('lang') || '').toLowerCase()
@@ -433,15 +483,7 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
       return json({ error: 'tts-unavailable' }, 400)
     }
     const hash = await sha256Hex(`${lang}:${text}`)
-    const obj = await env.AUDIO.get(`tts/${safeName(lang)}/${hash}.wav`)
-    if (!obj) return json({ error: 'tts-unavailable' }, 404)
-    return new Response(obj.body, {
-      status: 200,
-      headers: {
-        'Content-Type': obj.httpMetadata?.contentType || 'audio/wav',
-        'Cache-Control': 'public, max-age=31536000, immutable',
-      },
-    })
+    return serveAudioBlob(env, `tts/${safeName(lang)}/${hash}.wav`, 'audio/wav', 'public, max-age=31536000, immutable')
   }
 
   // ---- Audio DB ----
@@ -456,7 +498,7 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
       )
       const entry = await env.DB.prepare('SELECT * FROM audio_entries WHERE key = ?').bind(key).first<Record<string, unknown>>()
       if (!entry) return new Response('not-found', { status: 404 })
-      return serveR2Audio(env, String(entry.file), String(entry.mime), 'no-store')
+      return serveAudioBlob(env, `audio/${String(entry.file)}`, String(entry.mime), 'no-store')
     }
 
     if (path === '/api/audio/resolve-submission' && method === 'GET') {
@@ -471,7 +513,7 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
       const sub = await env.DB.prepare('SELECT * FROM audio_submissions WHERE key = ? AND sid = ?')
         .bind(key, sid).first<Record<string, unknown>>()
       if (!sub) return new Response('not-found', { status: 404 })
-      return serveR2Audio(env, String(sub.file), String(sub.mime), 'no-store')
+      return serveAudioBlob(env, `audio/${String(sub.file)}`, String(sub.mime), 'no-store')
     }
 
     if (path === '/api/audio-db' && method === 'GET') {
@@ -504,14 +546,14 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
       if (!lang || !id || !kind || !audioBase64) return json({ error: 'missing-fields' }, 400)
       const bytes = Uint8Array.from(atob(audioBase64), (c) => c.charCodeAt(0))
       if (!bytes.length) return json({ error: 'empty-audio' }, 400)
-      if (bytes.byteLength > MAX_AUDIO_BYTES) return json({ error: 'body-too-large' }, 400)
+      if (bytes.byteLength > MAX_BLOB_BYTES) return json({ error: 'audio-too-large' }, 400)
 
       const key = audioKey(lang, kind, id)
       const { results } = await env.DB.prepare('SELECT sid FROM audio_submissions WHERE key = ?').bind(key).all()
       if ((results || []).length >= 4) return json({ error: 'max-4-submissions' }, 400)
 
       const file = `sub__${safeName(lang)}__${safeName(kind)}__${safeName(id)}__${Date.now()}-${randomHex(3)}.${extForMime(mime)}`
-      await putAudio(env, file, bytes, mime)
+      await putAudioBlob(env, `audio/${file}`, bytes, mime)
       const submission: AudioSubmission = {
         sid: `sub_${randomHex(6)}`,
         lang, id, kind, text, file, mime,
@@ -547,7 +589,7 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
       if (auth.role !== 'system_admin' && String(sub.uploaded_by) !== auth.userId) {
         return json({ error: 'forbidden' }, 403)
       }
-      await env.AUDIO.delete(`audio/${String(sub.file)}`)
+      await deleteAudioBlob(env, `audio/${String(sub.file)}`)
       await env.DB.prepare('DELETE FROM audio_submissions WHERE sid = ?').bind(sid).run()
       return json({ ok: true })
     }
@@ -565,15 +607,15 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
       const sub = await env.DB.prepare('SELECT * FROM audio_submissions WHERE key = ? AND sid = ?')
         .bind(key, sid).first<Record<string, unknown>>()
       if (!sub) return json({ error: 'submission-not-found' }, 404)
-      const source = await env.AUDIO.get(`audio/${String(sub.file)}`)
+      const source = await getAudioBlob(env, `audio/${String(sub.file)}`)
       if (!source) return json({ error: 'submission-file-missing' }, 404)
 
       const mime = String(sub.mime || 'audio/webm')
       const file = `${safeName(lang)}__${safeName(kind)}__${safeName(id)}__${Date.now()}-${randomHex(3)}.${extForMime(mime)}`
-      await putAudio(env, file, await source.arrayBuffer(), mime)
+      await putAudioBlob(env, `audio/${file}`, source.data, mime)
       const prev = await env.DB.prepare('SELECT file FROM audio_entries WHERE key = ?')
         .bind(key).first<{ file: string }>()
-      if (prev?.file) await env.AUDIO.delete(`audio/${prev.file}`)
+      if (prev?.file) await deleteAudioBlob(env, `audio/${prev.file}`)
       const entry = await upsertEntry(env, key, {
         lang, id, kind, text: String(sub.text), file, mime, selectedSubmissionId: sid,
       })
@@ -593,14 +635,14 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
       if (!lang || !id || !kind || !audioBase64) return json({ error: 'missing-fields' }, 400)
       const bytes = Uint8Array.from(atob(audioBase64), (c) => c.charCodeAt(0))
       if (!bytes.length) return json({ error: 'empty-audio' }, 400)
-      if (bytes.byteLength > MAX_AUDIO_BYTES) return json({ error: 'body-too-large' }, 400)
+      if (bytes.byteLength > MAX_BLOB_BYTES) return json({ error: 'audio-too-large' }, 400)
 
       const key = audioKey(lang, kind, id)
       const prev = await env.DB.prepare('SELECT file FROM audio_entries WHERE key = ?')
         .bind(key).first<{ file: string }>()
-      if (prev?.file) await env.AUDIO.delete(`audio/${prev.file}`)
+      if (prev?.file) await deleteAudioBlob(env, `audio/${prev.file}`)
       const file = `${safeName(lang)}__${safeName(kind)}__${safeName(id)}__${Date.now()}-${randomHex(3)}.${extForMime(mime)}`
-      await putAudio(env, file, bytes, mime)
+      await putAudioBlob(env, `audio/${file}`, bytes, mime)
       const entry = await upsertEntry(env, key, { lang, id, kind, text, file, mime })
       return json({ ok: true, entry })
     }
@@ -615,7 +657,7 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
       )
       const prev = await env.DB.prepare('SELECT file FROM audio_entries WHERE key = ?')
         .bind(key).first<{ file: string }>()
-      if (prev?.file) await env.AUDIO.delete(`audio/${prev.file}`)
+      if (prev?.file) await deleteAudioBlob(env, `audio/${prev.file}`)
       await env.DB.prepare('DELETE FROM audio_entries WHERE key = ?').bind(key).run()
       return json({ ok: true })
     }

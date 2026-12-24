@@ -1,27 +1,27 @@
 # Deploying SabiTok to Cloudflare
 
-The app consists of a Vite-built React frontend (`dist/`) plus a Cloudflare Worker (`workers/index.ts`) that serves all `/api/*` routes, backed by **D1** (SQLite) and **R2** (audio blobs).
+The app consists of a Vite-built React frontend (`dist/`) plus a Cloudflare Worker (`workers/index.ts`) that serves all `/api/*` routes. **All state lives in a single D1 database** (`sabitok-db`): metadata in relational tables and audio bytes in the `audio_blobs` table (D1 supports BLOBs up to 2 MB per row; the current curated/submission + generated TTS catalog is ~105 MB, well within the 500 MB free tier).
 
 Local `npm run dev` still works unchanged: the Vite plugins in `vite.config.ts` provide the same API against files in `data/`.
 
 ## One-time Cloudflare setup
 
-1. **Log in / provide an API token**
-   - `npx wrangler login`, or set `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in your environment (or in `.dev.vars`, which is gitignored). The token needs **Workers Scripts: Edit**, **D1: Edit**, **R2: Edit**, and **Account Settings: Read**.
+1. **Authenticate Wrangler**
+   ```bash
+   npx wrangler login
+   ```
+   If OAuth fails with a CSRF cookie error, use `npx wrangler login --device` instead. Alternatively set `CLOUDFLARE_API_TOKEN` (Workers Scripts: Edit, D1: Edit, Account Settings: Read) and `CLOUDFLARE_ACCOUNT_ID`.
 
-2. **Create the D1 database and R2 bucket**
+2. **Create the D1 database**
    ```bash
    npx wrangler d1 create sabitok-db
-   npx wrangler r2 bucket create sabitok-audio
    ```
-   Copy the `database_id` printed by `d1 create` into `wrangler.toml` (replace `REPLACE_WITH_D1_DATABASE_ID`).
+   Copy the printed `database_id` into `wrangler.toml` (already filled in for this project).
 
-3. **Apply the schema and import existing data**
+3. **Deploy the Worker once** so the `/api/admin/import-blob` endpoint is available for data import (the app is served at `https://sabitok.lollehvambaa.workers.dev`; add a custom domain/route once the zone exists in your Cloudflare account):
    ```bash
-   npx wrangler d1 migrations apply sabitok-db --remote
-   node scripts/migrate-data.mjs --remote
+   npm run build && npx wrangler deploy
    ```
-   This seeds users, curated audio entries, submissions, and uploads `data/audio/*` to R2. It is idempotent and can be re-run.
 
 4. **Set the admin password** (do not commit it)
    ```bash
@@ -30,18 +30,24 @@ Local `npm run dev` still works unchanged: the Vite plugins in `vite.config.ts` 
    ```
    If you skip this, the initial admin credentials fall back to `admin` / `admin123` — change them immediately. Passwords are stored as salted PBKDF2-SHA256 hashes (20,000 iterations to stay inside the Workers Free 10 ms CPU budget; on Workers Paid you can raise `PBKDF2_ITERATIONS` in `workers/index.ts` — the iteration count is embedded in each hash so existing passwords keep working). Legacy SHA-256 hashes imported from `data/users.json` are upgraded on the user's next login.
 
-5. **Deploy**
-   - Push to GitHub: Cloudflare Workers Builds runs `npm run build` then `npx wrangler deploy` automatically.
-   - Or deploy manually: `npm run build && npx wrangler deploy`.
+5. **Apply the schema and import existing data**
+   ```bash
+   npx wrangler d1 migrations apply sabitok-db --remote
+   SABITOK_ADMIN_PASSWORD=... node scripts/migrate-data.mjs --remote
+   ```
+   This seeds users, curated audio entries, submissions, and uploads `data/audio/*` (plus generated `data/tts/*` if present) into `audio_blobs`. Pass the same `SABITOK_ADMIN_PASSWORD` (and `SABITOK_ADMIN_USER` if changed) used for the Worker secret — the migration script updates the imported `admin` row in D1 to that password so you can log in to the deployed admin panel. It is idempotent and can be re-run to upload more clips.
+
+6. **Deploy**
+   Push to GitHub: Cloudflare Workers Builds runs `npm run build` then `npx wrangler deploy` automatically. Or deploy manually with `npm run build && npx wrangler deploy`.
 
 ## Pronunciation / TTS
 
-Cloudflare cannot run Python, PyTorch, or `espeak-ng`, so `/api/tts` serves **pre-generated WAV clips** from R2 (`tts/<lang>/<sha256>.wav`). Every word and sentence in the app is static, so the full catalog can be generated ahead of time:
+Cloudflare cannot run Python, PyTorch, or `espeak-ng`, so `/api/tts` serves **pre-generated WAV clips** stored in D1 (`tts/<lang>/<sha256>.wav`). Every word and sentence in the app is static, so the full catalog can be generated ahead of time:
 
 ```bash
 # Prerequisites: python3 with .tts-pylibs (see INSTALL.md), espeak-ng for Krio
-node scripts/generate-tts.mjs            # generates data/tts/<lang>/<hash>.wav
-node scripts/migrate-data.mjs --remote   # uploads data/tts/* to R2 (and re-seeds D1)
+node scripts/generate-tts.mjs                                   # generates data/tts/<lang>/<hash>.wav
+SABITOK_ADMIN_PASSWORD=... node scripts/migrate-data.mjs --remote # imports data/tts/* into D1
 ```
 
 - First run downloads the Meta MMS models (~145 MB each) into `.tts-cache/` and takes ~1–2 hours on CPU for all 2,065 clips; subsequent runs skip existing files.
@@ -52,15 +58,16 @@ node scripts/migrate-data.mjs --remote   # uploads data/tts/* to R2 (and re-seed
 
 ```bash
 npx wrangler d1 migrations apply sabitok-db --local
-node scripts/migrate-data.mjs --local --skip-tts
-npx wrangler dev --local
+npx wrangler dev --local --port 8787
+node scripts/migrate-data.mjs --local
+node scripts/smoke-test.mjs http://127.0.0.1:8787
 ```
 
-## Storage layout
+## Storage layout (D1 `sabitok-db`)
 
-| Data | Location | Key / Table |
+| Data | Table | Key / Columns |
 |---|---|---|
-| Users & sessions | D1 `sabitok-db` | `users`, `sessions` |
-| Curated/submission metadata | D1 `sabitok-db` | `audio_entries`, `audio_submissions` |
-| Curated & submitted audio | R2 `sabitok-audio` | `audio/<filename>` |
-| Pre-generated TTS WAVs | R2 `sabitok-audio` | `tts/<lang>/<sha256(lang:text)>.wav` |
+| Users & sessions | `users`, `sessions` | `id`, `username`, `password_hash`, `role`, `active`, `token`, `expires_at` |
+| Curated/submission metadata | `audio_entries`, `audio_submissions` | `key = lang:kind:id`, `sid`, `file`, `mime`, ... |
+| Curated & submitted audio bytes | `audio_blobs` | `key = audio/<filename>` |
+| Pre-generated TTS WAVs | `audio_blobs` | `key = tts/<lang>/<sha256(lang:text)>.wav` |

@@ -1,7 +1,6 @@
 name = "sabitok"
 main = "workers/index.ts"
 workers_dev = true
-route = "sabitok.lolleh.dev/*"
 
 compatibility_date = "2026-12-17"
 
@@ -15,10 +14,6 @@ compatibility_date = "2026-12-17"
   database_name = "sabitok-db"
   database_id = "3d982c1e-0d91-4f97-b658-d93ec7aad1c2"
   migrations_dir = "migrations"
-
-[[r2_buckets]]
-  binding = "AUDIO"
-  bucket_name = "sabitok-audio"
 
 [vars]
   ADMIN_USER = "admin"
