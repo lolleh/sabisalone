@@ -113,7 +113,7 @@ async function login() {
   return res.headers.get('Set-Cookie')?.split(';')[0] || ''
 }
 
-async function uploadBlobs(files, cookie, dirName, existingKeys) {
+async function uploadBlobs(files, cookie, dirName, existingKeys, mimeByFile = new Map()) {
   const pending = files.filter((file) => {
     const key = `${dirName}/${relative(join(DATA_DIR, dirName), file).split('\\').join('/')}`
     return !existingKeys.has(key)
@@ -129,7 +129,7 @@ async function uploadBlobs(files, cookie, dirName, existingKeys) {
     while (queue.length) {
       const file = queue.shift()
       const key = `${dirName}/${relative(join(DATA_DIR, dirName), file).split('\\').join('/')}`
-      const mime = key.endsWith('.wav') ? 'audio/wav' : undefined
+      const mime = key.endsWith('.wav') ? 'audio/wav' : mimeByFile.get(key) || undefined
       const body = JSON.stringify({
         key,
         mime,
@@ -225,8 +225,16 @@ async function main() {
   const cookie = await login()
   const existingKeys = process.argv.includes('--force-blobs') ? new Set() : await getExistingBlobKeys()
 
+  const mimeByFile = new Map()
+  for (const e of Object.values(audioDb?.entries || {})) {
+    if (e.file) mimeByFile.set(`audio/${e.file}`, e.mime)
+  }
+  for (const list of Object.values(subsDb?.submissions || {})) {
+    for (const s of list) if (s.file) mimeByFile.set(`audio/${s.file}`, s.mime)
+  }
+
   console.log('\n4. Importing curated/submission audio blobs into D1...')
-  console.log(`  imported ${await uploadBlobs(walkFiles(join(DATA_DIR, 'audio')), cookie, 'audio', existingKeys)} files`)
+  console.log(`  imported ${await uploadBlobs(walkFiles(join(DATA_DIR, 'audio')), cookie, 'audio', existingKeys, mimeByFile)} files`)
 
   if (!process.argv.includes('--skip-tts') && existsSync(join(DATA_DIR, 'tts'))) {
     console.log('\n5. Importing pre-generated TTS WAV blobs into D1...')

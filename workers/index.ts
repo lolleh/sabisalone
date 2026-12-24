@@ -289,10 +289,13 @@ async function deleteAudioBlob(env: Env, key: string): Promise<void> {
 async function serveAudioBlob(env: Env, key: string, fallbackMime: string, cacheControl: string): Promise<Response> {
   const blob = await getAudioBlob(env, key)
   if (!blob) return new Response('not-found', { status: 404 })
+  const mime = blob.mime && blob.mime !== 'application/octet-stream'
+    ? blob.mime
+    : fallbackMime || blob.mime || 'application/octet-stream'
   return new Response(blob.data, {
     status: 200,
     headers: {
-      'Content-Type': blob.mime || fallbackMime || 'application/octet-stream',
+      'Content-Type': mime,
       'Cache-Control': cacheControl,
     },
   })
