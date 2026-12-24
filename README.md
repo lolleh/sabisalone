@@ -29,7 +29,7 @@ A language learning web application for Sierra Leone languages, with interactive
 
 ## Tech Stack
 
-- **Vite 5** — Build tool
+- **Vite 6** — Build tool
 - **React 18** — UI framework
 - **TypeScript** — Type safety
 - **Tailwind CSS 3** — Styling
