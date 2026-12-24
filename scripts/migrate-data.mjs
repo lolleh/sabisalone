@@ -36,10 +36,18 @@ function runWrangler(args, opts = {}) {
       env: process.env,
     })
     let err = ''
+    let out = ''
     child.stderr?.on('data', (d) => { err += d.toString() })
+    child.stdout?.on('data', (d) => { out += d.toString() })
     child.on('error', reject)
-    child.on('close', (code) => code === 0 ? resolve() : reject(new Error(`wrangler ${args.join(' ')} failed (${code}): ${err.slice(-800)}`)))
+    child.on('close', (code) => code === 0 ? resolve(out) : reject(new Error(`wrangler ${args.join(' ')} failed (${code}): ${err.slice(-800)}`)))
   })
+}
+
+async function getExistingBlobKeys() {
+  const out = await runWrangler(['d1', 'execute', DB, target, '--json', '--command', 'SELECT key FROM audio_blobs'], { quiet: true })
+  const parsed = JSON.parse(out)
+  return new Set((parsed[0]?.results || []).map((r) => r.key))
 }
 
 function sqlStr(v) {
@@ -105,11 +113,18 @@ async function login() {
   return res.headers.get('Set-Cookie')?.split(';')[0] || ''
 }
 
-async function uploadBlobs(files, cookie, dirName) {
-  if (!files.length) return 0
-  const queue = [...files]
+async function uploadBlobs(files, cookie, dirName, existingKeys) {
+  const pending = files.filter((file) => {
+    const key = `${dirName}/${relative(join(DATA_DIR, dirName), file).split('\\').join('/')}`
+    return !existingKeys.has(key)
+  })
+  if (pending.length < files.length) {
+    console.log(`  skipping ${files.length - pending.length} already-imported ${dirName}/ blobs`)
+  }
+  if (!pending.length) return 0
+  const queue = [...pending]
   let count = 0
-  const concurrency = remote ? 6 : 3
+  const concurrency = remote ? 5 : 3
   const workers = Array.from({ length: concurrency }, async () => {
     while (queue.length) {
       const file = queue.shift()
@@ -121,7 +136,7 @@ async function uploadBlobs(files, cookie, dirName) {
         dataBase64: readFileSync(file).toString('base64'),
       })
       let lastErr = null
-      for (let attempt = 0; attempt < 3; attempt++) {
+      for (let attempt = 0; attempt < 6; attempt++) {
         try {
           const res = await fetch(`${base}/api/admin/import-blob`, {
             method: 'POST',
@@ -133,13 +148,13 @@ async function uploadBlobs(files, cookie, dirName) {
           break
         } catch (err) {
           lastErr = err
-          await new Promise((r) => setTimeout(r, 500 * (attempt + 1)))
+          await new Promise((r) => setTimeout(r, 1000 * (attempt + 1)))
         }
       }
       if (lastErr) throw new Error(`failed to import ${key}: ${lastErr.message}`)
       count++
-      if (count % 50 === 0 || count === files.length) {
-        console.log(`  imported ${count}/${files.length} (${dirName}/)`)
+      if (count % 50 === 0 || count === pending.length) {
+        console.log(`  imported ${count}/${pending.length} (${dirName}/)`)
       }
     }
   })
@@ -208,13 +223,14 @@ async function main() {
 
   console.log(`\n3. Logging in to ${base} as ${adminUser}...`)
   const cookie = await login()
+  const existingKeys = process.argv.includes('--force-blobs') ? new Set() : await getExistingBlobKeys()
 
   console.log('\n4. Importing curated/submission audio blobs into D1...')
-  console.log(`  imported ${await uploadBlobs(walkFiles(join(DATA_DIR, 'audio')), cookie, 'audio')} files`)
+  console.log(`  imported ${await uploadBlobs(walkFiles(join(DATA_DIR, 'audio')), cookie, 'audio', existingKeys)} files`)
 
   if (!process.argv.includes('--skip-tts') && existsSync(join(DATA_DIR, 'tts'))) {
     console.log('\n5. Importing pre-generated TTS WAV blobs into D1...')
-    console.log(`  imported ${await uploadBlobs(walkFiles(join(DATA_DIR, 'tts')), cookie, 'tts')} files`)
+    console.log(`  imported ${await uploadBlobs(walkFiles(join(DATA_DIR, 'tts')), cookie, 'tts', existingKeys)} files`)
   }
 
   console.log('\nDone.')
