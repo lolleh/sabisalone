@@ -168,8 +168,19 @@ async function main() {
           if (lang === 'krio') {
             await synthesizeKrio(it.clean, outFile)
           } else {
-            // First call loads the model (downloads ~145 MB on first run); give it 5 min.
-            writeFileSync(outFile, await synthesizeMms(MMS[lang], it.clean, idx === 0 ? 300_000 : 60_000))
+            // First call loads the model (downloads ~145 MB on first run); give it 5 min
+            // and retry a transient fetch failure before giving up on this language.
+            const attempts = idx === 0 ? 3 : 1
+            for (let attempt = 1; attempt <= attempts; attempt++) {
+              try {
+                writeFileSync(outFile, await synthesizeMms(MMS[lang], it.clean, idx === 0 ? 300_000 : 60_000))
+                break
+              } catch (err) {
+                if (attempt === attempts) throw err
+                console.error(`  retrying first ${lang} clip (${err.message})`)
+                await new Promise((r) => setTimeout(r, 3000 * attempt))
+              }
+            }
           }
           done++
         } catch (err) {
@@ -190,7 +201,7 @@ async function main() {
       mmsChild?.kill('SIGTERM')
     }
   }
-  console.log('\nDone. Run `node scripts/migrate-data.mjs --remote` to upload clips to R2.')
+  console.log('\nDone. Run `SABITOK_ADMIN_PASSWORD=... node scripts/migrate-data.mjs --remote` to import clips into D1.')
 }
 
 main().catch((err) => {
