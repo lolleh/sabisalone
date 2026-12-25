@@ -5,7 +5,7 @@ import mendeArt from "@/assets/tribes/Mende.png"
 import temneArt from "@/assets/tribes/Temne.png"
 import fullahArt from "@/assets/tribes/Fullah.png"
 import limbaArt from "@/assets/tribes/Limba.png"
-import konoArt from "@/assets/tribes/Kono.png"
+import konoArt from "@/assets/tribes/Kono.jpeg"
 import mandingoArt from "@/assets/tribes/Mandingo.png"
 
 const TRIBE_ART: Record<string, string> = {
@@ -82,12 +82,12 @@ export default function TribesPage() {
                   to={`/language/${lang.slug}`}
                   className="flex flex-col rounded-2xl bg-white p-2.5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
                 >
-                  <div className="flex h-[110px] w-full items-center justify-center overflow-hidden rounded-xl">
+                  <div className="mx-auto mt-1 flex h-[112px] w-[112px] items-center justify-center overflow-hidden rounded-full border-2 border-st-green/10 bg-[#F5EFE3] shadow-sm">
                     {art ? (
                       <img
                         src={art}
                         alt={`${lang.name} cultural emblem`}
-                        className="h-full w-full object-contain"
+                        className="h-full w-full object-cover"
                       />
                     ) : (
                       <span className="text-[40px] leading-none" aria-hidden="true">{lang.flag}</span>
