@@ -58,8 +58,8 @@ export default function Home() {
         {/* Our Modules */}
         <section className="flex min-h-0 flex-1 flex-col px-3 pt-1">
           <div className="mb-0.5 flex items-end justify-between pl-2 pr-1">
-            <h2 className="text-[14px] font-extrabold tracking-tight text-st-green">Our Modules</h2>
-            <Link to="/explore" className="text-[11px] font-bold text-st-green">
+            <h2 className="text-[15px] font-extrabold tracking-tight text-st-green">Our Modules</h2>
+            <Link to="/explore" className="text-[12px] font-bold text-st-green">
               See All <span aria-hidden="true">&rsaquo;</span>
             </Link>
           </div>
@@ -72,8 +72,8 @@ export default function Home() {
               >
                 <CategoryArt kind={m.kind} className="h-8 w-8 shrink-0" />
                 <div className="min-w-0 flex-1">
-                  <h3 className="text-[10.5px] font-extrabold leading-tight">{m.name}</h3>
-                  <p className="mt-0.5 text-[8px] font-semibold leading-[1.15] opacity-90">
+                  <h3 className="text-[12px] font-extrabold leading-tight">{m.name}</h3>
+                  <p className="mt-0.5 text-[9.5px] font-semibold leading-[1.15] opacity-90">
                     {m.line1}<br />{m.line2}
                   </p>
                 </div>
