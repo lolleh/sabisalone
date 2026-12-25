@@ -1,4 +1,5 @@
-import { Link } from "react-router-dom"
+import { useState } from "react"
+import { Link, useNavigate } from "react-router-dom"
 import { CategoryArt, SabiAiLogo, type CategoryKind } from "@/components/Illustrations"
 import sabisaloneLogo from "@/assets/sabisalone-logo-wide.png"
 import homeHero from "@/assets/home-hero.png"
@@ -23,25 +24,36 @@ const modules: ModuleCard[] = [
 ]
 
 export default function Home() {
+  const navigate = useNavigate()
+  const [search, setSearch] = useState("")
+
   return (
     <div className="flex h-full min-h-full flex-col overflow-hidden bg-st-cream">
       {/* Top app bar */}
-      <div className="flex h-[88px] shrink-0 items-end bg-[#FCF5EA] px-8 pb-2">
-        <div className="flex w-full items-end justify-between">
-          <img src={sabisaloneLogo} alt="SabiSalone" className="h-[72px] w-auto object-contain" />
-          <div className="flex items-center gap-3 pb-1">
-            <span className="grid grid-cols-2 gap-1" aria-hidden="true">
-              <span className="h-1.5 w-1.5 rounded-full bg-st-green/50" />
-              <span className="h-1.5 w-1.5 rounded-full bg-st-green/50" />
-              <span className="h-1.5 w-1.5 rounded-full bg-st-green/50" />
-              <span className="h-1.5 w-1.5 rounded-full bg-st-green/50" />
-            </span>
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-st-gold text-st-green shadow-sm">
-              <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden="true">
-                <path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z" />
-              </svg>
-            </span>
-          </div>
+      <div className="flex h-[88px] shrink-0 items-center bg-[#FCF5EA] px-6">
+        <div className="flex w-full items-center justify-between gap-2">
+          <img src={sabisaloneLogo} alt="SabiSalone" className="h-[72px] w-auto shrink-0 object-contain" />
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              const q = search.trim()
+              if (q) navigate(`/languages?q=${encodeURIComponent(q)}`)
+            }}
+            className="flex min-w-0 max-w-[210px] flex-1 items-center gap-2 rounded-full border border-st-green/15 bg-white px-3 py-2 shadow-sm"
+          >
+            <svg className="h-4 w-4 shrink-0 text-st-green/60" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2} aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path strokeLinecap="round" d="m16.5 16.5 4 4" />
+            </svg>
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search..."
+              aria-label="Search tribes"
+              className="w-full min-w-0 bg-transparent text-[11px] font-semibold text-st-ink outline-none placeholder:text-st-muted/70"
+            />
+          </form>
         </div>
       </div>
 
