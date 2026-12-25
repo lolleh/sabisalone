@@ -73,16 +73,16 @@ export default function TribesPage() {
             </button>
           </div>
         ) : (
-          <div className="mt-4 grid grid-cols-2 gap-3">
+          <div className="mt-4 grid grid-cols-3 gap-2.5">
             {filtered.map((lang) => {
               const art = TRIBE_ART[lang.slug]
               return (
                 <Link
                   key={lang.slug}
                   to={`/language/${lang.slug}`}
-                  className="flex flex-col rounded-2xl bg-white p-2.5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+                  className="flex flex-col items-center rounded-2xl bg-white p-2 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
                 >
-                  <div className="mx-auto mt-1 flex h-[112px] w-[112px] items-center justify-center overflow-hidden rounded-full border-2 border-st-green/10 bg-[#F5EFE3] shadow-sm">
+                  <div className="mt-1 flex h-[72px] w-[72px] items-center justify-center overflow-hidden rounded-full border-2 border-st-green/10 bg-[#F5EFE3] shadow-sm">
                     {art ? (
                       <img
                         src={art}
@@ -90,11 +90,11 @@ export default function TribesPage() {
                         className="h-full w-full object-cover"
                       />
                     ) : (
-                      <span className="text-[40px] leading-none" aria-hidden="true">{lang.flag}</span>
+                      <span className="text-[30px] leading-none" aria-hidden="true">{lang.flag}</span>
                     )}
                   </div>
-                  <h2 className="mt-2 px-0.5 text-[13px] font-extrabold leading-tight text-st-green">{lang.name}</h2>
-                  <span className="mt-1.5 px-0.5 text-[10px] font-bold text-st-gold">Explore &rarr;</span>
+                  <h2 className="mt-2 px-0.5 text-center text-[11px] font-extrabold leading-tight text-st-green">{lang.name}</h2>
+                  <span className="mt-1 px-0.5 text-[9px] font-bold text-st-gold">Explore &rarr;</span>
                 </Link>
               )
             })}
