@@ -30,13 +30,98 @@ const modules: ModuleCard[] = [
 ]
 
 const heroSlides = [
-  { src: homeHero, alt: "Every Tribe Has a Story. Explore the rich cultures of Sierra Leone. Start Learning", fit: "object-fill" as const, position: "object-center", baked: true },
-  { src: freetownCottonTree, alt: "Freetown Cotton Tree, Sierra Leone", fit: "object-cover" as const, position: "object-center", baked: false },
-  { src: kabala, alt: "Kabala, Sierra Leone", fit: "object-cover" as const, position: "object-center", baked: false },
-  { src: kailahun, alt: "Kailahun, Sierra Leone", fit: "object-cover" as const, position: "object-center", baked: false },
-  { src: kenema, alt: "Kenema, Sierra Leone", fit: "object-cover" as const, position: "object-center", baked: false },
-  { src: kono, alt: "Kono, Sierra Leone", fit: "object-cover" as const, position: "object-center", baked: false },
-  { src: makeni, alt: "Makeni, Sierra Leone", fit: "object-cover" as const, position: "object-center", baked: false },
+  {
+    src: homeHero,
+    alt: "Every Tribe Has a Story. Explore the rich cultures of Sierra Leone. Start Learning",
+    fit: "object-fill" as const,
+    position: "object-center",
+    baked: true,
+    theme: null,
+  },
+  {
+    src: freetownCottonTree,
+    alt: "Freetown Cotton Tree, Sierra Leone",
+    fit: "object-cover" as const,
+    position: "object-center",
+    baked: false,
+    theme: {
+      kicker: "text-[#F9D268]",
+      title: "text-[#FCF5EA]",
+      body: "text-[#F6E9C8]",
+      button: "bg-[#F1AE1E] text-[#172820]",
+      gradient: "from-[#0B3D1E]/80 via-[#0B3D1E]/38 to-black/10",
+    },
+  },
+  {
+    src: kabala,
+    alt: "Kabala, Sierra Leone",
+    fit: "object-cover" as const,
+    position: "object-center",
+    baked: false,
+    theme: {
+      kicker: "text-[#A8F0C2]",
+      title: "text-[#F4FFF8]",
+      body: "text-[#D8F5E3]",
+      button: "bg-[#1EB53A] text-[#062112]",
+      gradient: "from-[#062F1A]/78 via-[#062F1A]/35 to-black/10",
+    },
+  },
+  {
+    src: kailahun,
+    alt: "Kailahun, Sierra Leone",
+    fit: "object-cover" as const,
+    position: "object-center",
+    baked: false,
+    theme: {
+      kicker: "text-[#FFD7A3]",
+      title: "text-[#FFF8EE]",
+      body: "text-[#FCE8C8]",
+      button: "bg-[#F28C28] text-[#2A1605]",
+      gradient: "from-[#3A1E08]/74 via-[#3A1E08]/32 to-black/10",
+    },
+  },
+  {
+    src: kenema,
+    alt: "Kenema, Sierra Leone",
+    fit: "object-cover" as const,
+    position: "object-center",
+    baked: false,
+    theme: {
+      kicker: "text-[#FFD2C9]",
+      title: "text-[#FFF7F5]",
+      body: "text-[#FADDD7]",
+      button: "bg-[#E85D4A] text-white",
+      gradient: "from-[#4A120D]/74 via-[#4A120D]/32 to-black/10",
+    },
+  },
+  {
+    src: kono,
+    alt: "Kono, Sierra Leone",
+    fit: "object-cover" as const,
+    position: "object-center",
+    baked: false,
+    theme: {
+      kicker: "text-[#CFE7FF]",
+      title: "text-[#F5FAFF]",
+      body: "text-[#DCEEFF]",
+      button: "bg-[#4DA3FF] text-[#08213A]",
+      gradient: "from-[#0A2340]/76 via-[#0A2340]/34 to-black/10",
+    },
+  },
+  {
+    src: makeni,
+    alt: "Makeni, Sierra Leone",
+    fit: "object-cover" as const,
+    position: "object-center",
+    baked: false,
+    theme: {
+      kicker: "text-[#E7D4FF]",
+      title: "text-[#FAF6FF]",
+      body: "text-[#EBDDFF]",
+      button: "bg-[#B07CFF] text-[#1F0A3A]",
+      gradient: "from-[#2A1247]/74 via-[#2A1247]/32 to-black/10",
+    },
+  },
 ]
 
 export default function Home() {
@@ -94,20 +179,20 @@ export default function Home() {
               draggable={false}
             />
           ))}
-          {!heroSlides[heroIndex].baked && (
+          {!heroSlides[heroIndex].baked && heroSlides[heroIndex].theme && (
             <>
-              <div className="absolute inset-0 bg-gradient-to-r from-[#023E25]/78 via-[#023E25]/35 to-black/10" />
+              <div className={`absolute inset-0 bg-gradient-to-r ${heroSlides[heroIndex].theme.gradient}`} />
               <div className="relative z-10 flex h-full flex-col justify-center px-5">
-                <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-st-gold/95">SabiSalone</p>
-                <h2 className="mt-1 max-w-[220px] text-[24px] font-extrabold leading-[1.05] tracking-tight text-st-cream">
+                <p className={`text-[10px] font-extrabold uppercase tracking-[0.18em] ${heroSlides[heroIndex].theme.kicker}`}>SabiSalone</p>
+                <h2 className={`mt-1 max-w-[220px] text-[24px] font-extrabold leading-[1.05] tracking-tight ${heroSlides[heroIndex].theme.title}`}>
                   Every Tribe
                   <br />
                   Has a Story
                 </h2>
-                <p className="mt-1.5 max-w-[210px] text-[10px] font-semibold leading-snug text-st-cream/90">
+                <p className={`mt-1.5 max-w-[210px] text-[10px] font-semibold leading-snug ${heroSlides[heroIndex].theme.body}`}>
                   Explore the rich cultures of Sierra Leone
                 </p>
-                <span className="mt-3 inline-flex w-fit items-center rounded-full bg-st-gold px-4 py-1.5 text-[11px] font-extrabold text-[#172820] shadow-sm">
+                <span className={`mt-3 inline-flex w-fit items-center rounded-full px-4 py-1.5 text-[11px] font-extrabold shadow-sm ${heroSlides[heroIndex].theme.button}`}>
                   Start Learning
                 </span>
               </div>
