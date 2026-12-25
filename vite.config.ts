@@ -758,10 +758,21 @@ function loadDevVars(): Record<string, string> {
   return vars
 }
 
+function loadWranglerOAuthToken(): string {
+  try {
+    const configPath = path.join(os.homedir(), '.config', '.wrangler', 'config', 'default.toml')
+    const raw = fs.readFileSync(configPath, 'utf8')
+    const match = raw.match(/^oauth_token\s*=\s*["']?([^"'\n]+)["']?/m)
+    return match ? match[1].trim() : ''
+  } catch {
+    return ''
+  }
+}
+
 function aiPlugin(): Plugin {
   const devVars = loadDevVars()
   const accountId = devVars.CLOUDFLARE_ACCOUNT_ID || process.env.CLOUDFLARE_ACCOUNT_ID || ''
-  const apiToken = devVars.CLOUDFLARE_API_TOKEN || process.env.CLOUDFLARE_API_TOKEN || ''
+  const apiToken = devVars.CLOUDFLARE_API_TOKEN || process.env.CLOUDFLARE_API_TOKEN || loadWranglerOAuthToken() || ''
   const chatModel = devVars.AI_CHAT_MODEL || process.env.AI_CHAT_MODEL || AI_CHAT_MODEL
   const sttModel = devVars.AI_STT_MODEL || process.env.AI_STT_MODEL || AI_STT_MODEL
   const ttsModel = devVars.AI_TTS_MODEL || process.env.AI_TTS_MODEL || AI_TTS_MODEL
