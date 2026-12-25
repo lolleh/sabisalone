@@ -295,44 +295,39 @@ export function TribeHeroArt(props: ArtProps) {
   )
 }
 
-/** Sabi AI emblem: Sierra Leone green speech bubble, gold sparkle, and voice bars. */
+/** Sabi AI emblem: a voice microphone with sound waves inside a conversation bubble. */
 export function SabiAiLogo({ className = "st-nav-icon", ...props }: ArtProps) {
   const uid = useId().replace(/:/g, "")
   const bgId = `sabiAiBg-${uid}`
-  const goldId = `sabiAiGold-${uid}`
   return (
-    <svg viewBox="0 0 64 64" className={className} role="img" aria-label="Sabi AI" {...props}>
+    <svg viewBox="0 0 64 64" className={className} role="img" aria-label="Sabi AI voice assistant" {...props}>
       <defs>
         <linearGradient id={bgId} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor="#0A6B3B" />
           <stop offset="100%" stopColor="#023E25" />
         </linearGradient>
-        <linearGradient id={goldId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#F9D268" />
-          <stop offset="100%" stopColor={gold} />
-        </linearGradient>
       </defs>
       <path
-        d="M14 8h36a9 9 0 0 1 9 9v22a9 9 0 0 1-9 9H29l-12 9 2.5-9H14a9 9 0 0 1-9-9V17a9 9 0 0 1 9-9Z"
+        d="M15 7h34a9 9 0 0 1 9 9v22a9 9 0 0 1-9 9H29l-11 9 2.5-9H15a9 9 0 0 1-9-9V16a9 9 0 0 1 9-9Z"
         fill={`url(#${bgId})`} stroke={ink} strokeWidth="2.6" strokeLinejoin="round"
       />
       <path
-        d="M15 12h34a5 5 0 0 1 5 5v20a5 5 0 0 1-5 5H27l-7 5 1.5-5h-6.5a5 5 0 0 1-5-5V17a5 5 0 0 1 5-5Z"
-        fill="none" stroke={goldBright} strokeWidth="1.1" opacity="0.55" strokeLinejoin="round"
+        d="M16 11h32a5 5 0 0 1 5 5v20a5 5 0 0 1-5 5H27l-6.5 5 1.5-5h-6a5 5 0 0 1-5-5V16a5 5 0 0 1 5-5Z"
+        fill="none" stroke={goldBright} strokeWidth="1" opacity="0.5" strokeLinejoin="round"
       />
-      <path
-        d="M32 11.5 35.3 20.7 44.5 24 35.3 27.3 32 36.5 28.7 27.3 19.5 24 28.7 20.7Z"
-        fill={`url(#${goldId})`} stroke={ink} strokeWidth="1.6" strokeLinejoin="round"
-      />
-      <g fill={cream}>
-        <rect x="21" y="41.5" width="3.4" height="5" rx="1.7" />
-        <rect x="27.3" y="39" width="3.4" height="10" rx="1.7" />
-        <rect x="33.6" y="40.5" width="3.4" height="7" rx="1.7" />
-        <rect x="39.9" y="42" width="3.4" height="4" rx="1.7" />
+      <g fill="none" stroke="#F9D268" strokeLinecap="round">
+        <path d="M20 20Q15 26.5 20 33" strokeWidth="2.4" />
+        <path d="M15 17Q8 26.5 15 36" strokeWidth="2" opacity="0.85" />
+        <path d="M44 20Q49 26.5 44 33" strokeWidth="2.4" />
+        <path d="M49 17Q56 26.5 49 36" strokeWidth="2" opacity="0.85" />
       </g>
+      <rect x="26.5" y="14" width="11" height="19" rx="5.5" fill={cream} stroke={ink} strokeWidth="2" />
+      <path d="M29.5 20h5M29.5 24h5" stroke={green} strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M22 27Q22 37 32 37T42 27" fill="none" stroke={goldBright} strokeWidth="2.6" strokeLinecap="round" />
+      <path d="M32 37v5M26 42h12" fill="none" stroke={goldBright} strokeWidth="2.6" strokeLinecap="round" />
       <path
-        d="m51 10 1.2 3.1L55.3 14l-3.1 1.2L51 18.3l-1.2-3.1L46.7 14l3.1-.9Z"
-        fill={red} stroke={ink} strokeWidth="0.9" strokeLinejoin="round"
+        d="m51 8 1.1 2.9L55 12l-2.9 1.1L51 16l-1.1-2.9L47 12l2.9-1.1Z"
+        fill={red} stroke={ink} strokeWidth="1" strokeLinejoin="round"
       />
     </svg>
   )
