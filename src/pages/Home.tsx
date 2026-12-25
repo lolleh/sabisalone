@@ -47,11 +47,11 @@ export default function Home() {
 
       <div className="flex min-h-0 flex-1 flex-col bg-st-cream">
         {/* Hero */}
-        <Link to="/languages" className="mx-2.5 block h-[208px] shrink-0 overflow-hidden rounded-[22px]">
+        <Link to="/languages" className="mx-2.5 block h-[180px] shrink-0 overflow-hidden rounded-[22px]">
           <img
             src={homeHero}
             alt="Every Tribe Has a Story. Explore the rich cultures of Sierra Leone. Start Learning"
-            className="h-full w-full object-cover object-bottom"
+            className="h-full w-full object-fill"
           />
         </Link>
 
