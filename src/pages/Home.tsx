@@ -1,8 +1,14 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { CategoryArt, SabiAiLogo, type CategoryKind } from "@/components/Illustrations"
 import sabisaloneLogo from "@/assets/sabisalone-logo-wide.png"
 import homeHero from "@/assets/home-hero.png"
+import freetownCottonTree from "@/assets/hero-slides/freetown-cotton-tree.jpeg"
+import kabala from "@/assets/hero-slides/Kabala.jpeg"
+import kailahun from "@/assets/hero-slides/Kailahun.jpeg"
+import kenema from "@/assets/hero-slides/Kenema.jpeg"
+import kono from "@/assets/hero-slides/Kono.jpeg"
+import makeni from "@/assets/hero-slides/Makeni.jpeg"
 
 type ModuleCard = {
   name: string
@@ -23,9 +29,27 @@ const modules: ModuleCard[] = [
   { name: "SabiStories", line1: "Listen to", line2: "Folktales", to: "/stories", kind: "stories", bg: "bg-[#B62B1F]", text: "text-white" },
 ]
 
+const heroSlides = [
+  { src: homeHero, alt: "Every Tribe Has a Story. Explore the rich cultures of Sierra Leone. Start Learning", fit: "object-fill" as const },
+  { src: freetownCottonTree, alt: "Freetown Cotton Tree, Sierra Leone", fit: "object-cover" as const },
+  { src: kabala, alt: "Kabala, Sierra Leone", fit: "object-cover" as const },
+  { src: kailahun, alt: "Kailahun, Sierra Leone", fit: "object-cover" as const },
+  { src: kenema, alt: "Kenema, Sierra Leone", fit: "object-cover" as const },
+  { src: kono, alt: "Kono, Sierra Leone", fit: "object-cover" as const },
+  { src: makeni, alt: "Makeni, Sierra Leone", fit: "object-cover" as const },
+]
+
 export default function Home() {
   const navigate = useNavigate()
   const [search, setSearch] = useState("")
+  const [heroIndex, setHeroIndex] = useState(0)
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setHeroIndex((i) => (i + 1) % heroSlides.length)
+    }, 6000)
+    return () => window.clearInterval(id)
+  }, [])
 
   return (
     <div className="flex h-full min-h-full flex-col overflow-hidden bg-st-cream">
@@ -59,12 +83,26 @@ export default function Home() {
 
       <div className="flex min-h-0 flex-1 flex-col bg-st-cream">
         {/* Hero */}
-        <Link to="/languages" className="mx-2.5 block h-[180px] shrink-0 overflow-hidden rounded-[22px]">
-          <img
-            src={homeHero}
-            alt="Every Tribe Has a Story. Explore the rich cultures of Sierra Leone. Start Learning"
-            className="h-full w-full object-fill"
-          />
+        <Link to="/languages" className="relative mx-2.5 block h-[180px] shrink-0 overflow-hidden rounded-[22px] bg-[#023E25]">
+          {heroSlides.map((slide, i) => (
+            <img
+              key={slide.alt}
+              src={slide.src}
+              alt={slide.alt}
+              className={`absolute inset-0 h-full w-full ${slide.fit} transition-opacity duration-700 ${i === heroIndex ? "opacity-100" : "opacity-0"}`}
+              loading={i === 0 ? "eager" : "lazy"}
+              draggable={false}
+            />
+          ))}
+          <div className="absolute inset-x-0 bottom-0 flex justify-center gap-1.5 pb-2">
+            {heroSlides.map((slide, i) => (
+              <span
+                key={slide.alt}
+                className={`h-1.5 w-1.5 rounded-full transition-all ${i === heroIndex ? "w-3 bg-st-gold" : "bg-white/60"}`}
+                aria-hidden="true"
+              />
+            ))}
+          </div>
         </Link>
 
         {/* Featured AI tutor entry */}
