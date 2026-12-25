@@ -26,7 +26,7 @@ export default function Home() {
   return (
     <div className="flex h-full min-h-full flex-col overflow-hidden bg-st-cream">
       {/* Top app bar */}
-      <div className="flex h-[72px] shrink-0 items-end bg-[#FCF5EA] px-8 pb-1.5">
+      <div className="flex h-[80px] shrink-0 items-end bg-[#FCF5EA] px-8 pb-2">
         <div className="flex w-full items-end justify-between">
           <img src={sabisaloneLogo} alt="SabiSalone" className="h-16 w-auto object-contain" />
           <div className="flex items-center gap-3 pb-1">
