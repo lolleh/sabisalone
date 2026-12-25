@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { CategoryArt, SabiAiLogo, type CategoryKind } from "@/components/Illustrations"
 import sabisaloneLogo from "@/assets/sabisalone-logo-wide.png"
+import homeHero from "@/assets/home-hero.png"
 import freetownCottonTree from "@/assets/hero-slides/freetown-cotton-tree.jpeg"
 import kabala from "@/assets/hero-slides/Kabala.jpeg"
 import kailahun from "@/assets/hero-slides/Kailahun.jpeg"
@@ -29,12 +30,13 @@ const modules: ModuleCard[] = [
 ]
 
 const heroSlides = [
-  { src: freetownCottonTree, alt: "Freetown Cotton Tree, Sierra Leone", fit: "object-cover" as const, position: "object-center" },
-  { src: kabala, alt: "Kabala, Sierra Leone", fit: "object-cover" as const, position: "object-center" },
-  { src: kailahun, alt: "Kailahun, Sierra Leone", fit: "object-cover" as const, position: "object-center" },
-  { src: kenema, alt: "Kenema, Sierra Leone", fit: "object-cover" as const, position: "object-center" },
-  { src: kono, alt: "Kono, Sierra Leone", fit: "object-cover" as const, position: "object-center" },
-  { src: makeni, alt: "Makeni, Sierra Leone", fit: "object-cover" as const, position: "object-center" },
+  { src: homeHero, alt: "Every Tribe Has a Story. Explore the rich cultures of Sierra Leone. Start Learning", fit: "object-fill" as const, position: "object-center", baked: true },
+  { src: freetownCottonTree, alt: "Freetown Cotton Tree, Sierra Leone", fit: "object-cover" as const, position: "object-center", baked: false },
+  { src: kabala, alt: "Kabala, Sierra Leone", fit: "object-cover" as const, position: "object-center", baked: false },
+  { src: kailahun, alt: "Kailahun, Sierra Leone", fit: "object-cover" as const, position: "object-center", baked: false },
+  { src: kenema, alt: "Kenema, Sierra Leone", fit: "object-cover" as const, position: "object-center", baked: false },
+  { src: kono, alt: "Kono, Sierra Leone", fit: "object-cover" as const, position: "object-center", baked: false },
+  { src: makeni, alt: "Makeni, Sierra Leone", fit: "object-cover" as const, position: "object-center", baked: false },
 ]
 
 export default function Home() {
@@ -92,21 +94,25 @@ export default function Home() {
               draggable={false}
             />
           ))}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#023E25]/78 via-[#023E25]/35 to-black/10" />
-          <div className="relative z-10 flex h-full flex-col justify-center px-5">
-            <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-st-gold/95">SabiSalone</p>
-            <h2 className="mt-1 max-w-[220px] text-[24px] font-extrabold leading-[1.05] tracking-tight text-st-cream">
-              Every Tribe
-              <br />
-              Has a Story
-            </h2>
-            <p className="mt-1.5 max-w-[210px] text-[10px] font-semibold leading-snug text-st-cream/90">
-              Explore the rich cultures of Sierra Leone
-            </p>
-            <span className="mt-3 inline-flex w-fit items-center rounded-full bg-st-gold px-4 py-1.5 text-[11px] font-extrabold text-[#172820] shadow-sm">
-              Start Learning
-            </span>
-          </div>
+          {!heroSlides[heroIndex].baked && (
+            <>
+              <div className="absolute inset-0 bg-gradient-to-r from-[#023E25]/78 via-[#023E25]/35 to-black/10" />
+              <div className="relative z-10 flex h-full flex-col justify-center px-5">
+                <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-st-gold/95">SabiSalone</p>
+                <h2 className="mt-1 max-w-[220px] text-[24px] font-extrabold leading-[1.05] tracking-tight text-st-cream">
+                  Every Tribe
+                  <br />
+                  Has a Story
+                </h2>
+                <p className="mt-1.5 max-w-[210px] text-[10px] font-semibold leading-snug text-st-cream/90">
+                  Explore the rich cultures of Sierra Leone
+                </p>
+                <span className="mt-3 inline-flex w-fit items-center rounded-full bg-st-gold px-4 py-1.5 text-[11px] font-extrabold text-[#172820] shadow-sm">
+                  Start Learning
+                </span>
+              </div>
+            </>
+          )}
           <div className="absolute inset-x-0 bottom-0 z-10 flex justify-center gap-1.5 pb-2">
             {heroSlides.map((slide, i) => (
               <span
