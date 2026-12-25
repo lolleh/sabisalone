@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { ScreenHeader } from "@/components/ScreenHeader"
+import { SabiAiLogo } from "@/components/Illustrations"
 import { fetchAiSpeech, speakWithBrowser, streamAiChat, transcribeAudio, unlockAudio } from "@/lib/ai-client"
 import type { AiChatMessage } from "@/lib/ai-shared"
 
@@ -322,11 +323,7 @@ export default function AiChatPage() {
       <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto px-3 py-3">
         {messages.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center px-2 text-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-st-green text-st-gold shadow-md">
-              <svg viewBox="0 0 24 24" className="h-7 w-7 fill-current" aria-hidden="true">
-                <path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z" />
-              </svg>
-            </div>
+            <SabiAiLogo className="h-16 w-16 drop-shadow-md" />
             <h2 className="mt-3 text-[17px] font-extrabold text-st-green">Kushɛ! I&apos;m Sabi AI</h2>
             <p className="mt-1 max-w-[260px] text-[11px] leading-relaxed text-st-muted">
               Ask me about Sierra Leone languages, phrases, traditions, or food. Type a message or tap the mic to speak.

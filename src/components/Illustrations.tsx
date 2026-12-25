@@ -1,4 +1,4 @@
-import type { SVGProps } from "react"
+import { useId, type SVGProps } from "react"
 import logoWide from "@/assets/sabisalone-logo-wide.png"
 
 type ArtProps = SVGProps<SVGSVGElement>
@@ -295,6 +295,49 @@ export function TribeHeroArt(props: ArtProps) {
   )
 }
 
+/** Sabi AI emblem: Sierra Leone green speech bubble, gold sparkle, and voice bars. */
+export function SabiAiLogo({ className = "st-nav-icon", ...props }: ArtProps) {
+  const uid = useId().replace(/:/g, "")
+  const bgId = `sabiAiBg-${uid}`
+  const goldId = `sabiAiGold-${uid}`
+  return (
+    <svg viewBox="0 0 64 64" className={className} role="img" aria-label="Sabi AI" {...props}>
+      <defs>
+        <linearGradient id={bgId} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#0A6B3B" />
+          <stop offset="100%" stopColor="#023E25" />
+        </linearGradient>
+        <linearGradient id={goldId} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#F9D268" />
+          <stop offset="100%" stopColor={gold} />
+        </linearGradient>
+      </defs>
+      <path
+        d="M14 8h36a9 9 0 0 1 9 9v22a9 9 0 0 1-9 9H29l-12 9 2.5-9H14a9 9 0 0 1-9-9V17a9 9 0 0 1 9-9Z"
+        fill={`url(#${bgId})`} stroke={ink} strokeWidth="2.6" strokeLinejoin="round"
+      />
+      <path
+        d="M15 12h34a5 5 0 0 1 5 5v20a5 5 0 0 1-5 5H27l-7 5 1.5-5h-6.5a5 5 0 0 1-5-5V17a5 5 0 0 1 5-5Z"
+        fill="none" stroke={goldBright} strokeWidth="1.1" opacity="0.55" strokeLinejoin="round"
+      />
+      <path
+        d="M32 11.5 35.3 20.7 44.5 24 35.3 27.3 32 36.5 28.7 27.3 19.5 24 28.7 20.7Z"
+        fill={`url(#${goldId})`} stroke={ink} strokeWidth="1.6" strokeLinejoin="round"
+      />
+      <g fill={cream}>
+        <rect x="21" y="41.5" width="3.4" height="5" rx="1.7" />
+        <rect x="27.3" y="39" width="3.4" height="10" rx="1.7" />
+        <rect x="33.6" y="40.5" width="3.4" height="7" rx="1.7" />
+        <rect x="39.9" y="42" width="3.4" height="4" rx="1.7" />
+      </g>
+      <path
+        d="m51 10 1.2 3.1L55.3 14l-3.1 1.2L51 18.3l-1.2-3.1L46.7 14l3.1-.9Z"
+        fill={red} stroke={ink} strokeWidth="0.9" strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
 export type NavKey = "home" | "explore" | "quizzes" | "saved" | "profile" | "ai"
 
 export function NavIcon({ name, active }: { name: NavKey; active: boolean }) {
@@ -353,12 +396,6 @@ export function NavIcon({ name, active }: { name: NavKey; active: boolean }) {
         </svg>
       )
     case "ai":
-      return (
-        <svg {...svgProps}>
-          <circle cx="16" cy="16" r="11.5" fill={green} strokeWidth="1.9" />
-          <path d="M16 8.5 18.1 13.9 23.5 16 18.1 18.1 16 23.5 13.9 18.1 8.5 16 13.9 13.9Z" fill={goldBright} strokeWidth="1.2" />
-          <circle cx="23" cy="9.5" r="1.3" fill={red} stroke="none" />
-        </svg>
-      )
+      return <SabiAiLogo className="st-nav-icon" />
   }
 }

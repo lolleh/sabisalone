@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom"
-import { CategoryArt, type CategoryKind } from "@/components/Illustrations"
+import { CategoryArt, SabiAiLogo, type CategoryKind } from "@/components/Illustrations"
 import sabisaloneLogo from "@/assets/sabisalone-logo-wide.png"
 import homeHero from "@/assets/home-hero.png"
 
@@ -61,9 +61,7 @@ export default function Home() {
           className="mx-3 mt-1 flex h-[34px] shrink-0 items-center justify-between rounded-xl bg-gradient-to-r from-[#023E25] to-[#0a5a32] px-3 text-st-cream shadow-sm"
         >
           <span className="flex items-center gap-2 text-[11px] font-extrabold">
-            <svg viewBox="0 0 24 24" className="h-4 w-4 fill-st-gold" aria-hidden="true">
-              <path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z" />
-            </svg>
+            <SabiAiLogo className="h-7 w-7 shrink-0" />
             Ask Sabi AI
             <span className="font-semibold text-st-cream/75">· chat &amp; voice tutor</span>
           </span>

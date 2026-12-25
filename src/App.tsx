@@ -9,7 +9,7 @@ import ProgressPage from "@/pages/ProgressPage"
 import AdminPage from "@/pages/AdminPage"
 import AdminLoginPage from "@/pages/AdminLoginPage"
 import AiChatPage from "@/pages/AiChatPage"
-import { SabiLogo } from "@/components/Illustrations"
+import { SabiAiLogo, SabiLogo } from "@/components/Illustrations"
 import { BottomNav } from "@/components/BottomNav"
 
 function WebLayout({ children }: { children: React.ReactNode }) {
@@ -24,7 +24,7 @@ function WebLayout({ children }: { children: React.ReactNode }) {
             <Link to="/web" className="hover:text-st-green">Home</Link>
             <Link to="/explore" className="hover:text-st-green">Explore</Link>
             <Link to="/languages" className="hover:text-st-green">Languages</Link>
-            <Link to="/ai" className="hover:text-st-green">Sabi AI</Link>
+            <Link to="/ai" className="inline-flex items-center gap-1.5 hover:text-st-green"><SabiAiLogo className="h-5 w-5" />Sabi AI</Link>
             <Link to="/progress" className="hover:text-st-green">Progress</Link>
             <Link to="/admin" className="hover:text-st-green">Admin</Link>
           </nav>
