@@ -15,5 +15,12 @@ compatibility_date = "2026-12-17"
   database_id = "3d982c1e-0d91-4f97-b658-d93ec7aad1c2"
   migrations_dir = "migrations"
 
+[ai]
+  binding = "AI"
+
 [vars]
   ADMIN_USER = "admin"
+  AI_CHAT_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+  AI_STT_MODEL = "@cf/openai/whisper-large-v3-turbo"
+  AI_TTS_MODEL = "@cf/deepgram/aura-2-en"
+  AI_TTS_SPEAKER = "orion"

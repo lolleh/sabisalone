@@ -295,7 +295,7 @@ export function TribeHeroArt(props: ArtProps) {
   )
 }
 
-export type NavKey = "home" | "explore" | "quizzes" | "saved" | "profile"
+export type NavKey = "home" | "explore" | "quizzes" | "saved" | "profile" | "ai"
 
 export function NavIcon({ name, active }: { name: NavKey; active: boolean }) {
   const common = {
@@ -350,6 +350,14 @@ export function NavIcon({ name, active }: { name: NavKey; active: boolean }) {
         <svg {...svgProps}>
           <circle cx="16" cy="12" r="5" fill={gold} strokeWidth="1.9" />
           <path d="M6.5 27a9.5 9.5 0 0 1 19 0" fill={greenBright} strokeWidth="1.9" />
+        </svg>
+      )
+    case "ai":
+      return (
+        <svg {...svgProps}>
+          <circle cx="16" cy="16" r="11.5" fill={green} strokeWidth="1.9" />
+          <path d="M16 8.5 18.1 13.9 23.5 16 18.1 18.1 16 23.5 13.9 18.1 8.5 16 13.9 13.9Z" fill={goldBright} strokeWidth="1.2" />
+          <circle cx="23" cy="9.5" r="1.3" fill={red} stroke="none" />
         </svg>
       )
   }

@@ -1,4 +1,4 @@
-import type { Word, Sentence } from "@/lib/types"
+import type { Word, Sentence } from "../lib/types"
 
 export const kissiWords: Word[] = [
   { id: "kis-1", source: "Hello / greetings", target: "Isɛ laosɛ", category: "Greetings & Expressions" },

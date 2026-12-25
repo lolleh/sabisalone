@@ -1,10 +1,17 @@
 /// <reference types="@cloudflare/workers-types" />
 
+import { handleAiApi } from './ai'
+
 export interface Env {
   ASSETS: Fetcher
   DB: D1Database
+  AI?: Ai
   ADMIN_USER?: string
   ADMIN_PASSWORD?: string
+  AI_CHAT_MODEL?: string
+  AI_STT_MODEL?: string
+  AI_TTS_MODEL?: string
+  AI_TTS_SPEAKER?: string
 }
 
 type UserRole = 'system_admin' | 'audio_trainer'
@@ -326,6 +333,9 @@ async function upsertEntry(
 async function handleApi(request: Request, env: Env, url: URL): Promise<Response> {
   const path = url.pathname
   const method = request.method
+
+  const aiResponse = await handleAiApi(request, env, url)
+  if (aiResponse) return aiResponse
 
   // ---- Auth ----
   if (path === '/api/admin/login' && method === 'POST') {

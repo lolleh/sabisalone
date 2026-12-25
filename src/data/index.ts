@@ -1,4 +1,4 @@
-import type { Language } from "@/lib/types"
+import type { Language } from "../lib/types"
 import { mendeWords, mendeSentences } from "./mende"
 import { krioWords, krioSentences } from "./krio"
 import { temneWords, temneSentences } from "./temne"

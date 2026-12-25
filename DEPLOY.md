@@ -54,6 +54,19 @@ SABISALONE_ADMIN_PASSWORD=... node scripts/migrate-data.mjs --remote # imports d
 - Re-run generation + migration whenever you add or change words/sentences.
 - Playback order in `SpeakButton`: curated admin-approved recording → browser Web Speech voice → pre-generated `/api/tts` clip.
 
+## Sabi AI (Workers AI)
+
+The `/ai` chat page (text + voice) is powered by Cloudflare Workers AI via the `[ai] binding = "AI"` in `wrangler.toml` — no additional vendor account is required. Models are configured as Worker vars (`AI_CHAT_MODEL`, `AI_STT_MODEL`, `AI_TTS_MODEL`, `AI_TTS_SPEAKER`) so they can be swapped without changing code.
+
+- **Deployed:** the binding works automatically; calls draw on your Cloudflare Workers AI daily free allowance. If the allowance is exhausted or the binding is missing, the chat page shows a friendly error and stays usable for text.
+- **Local `npm run dev`:** Workers AI bindings do not run locally, so the Vite `sabi-ai` plugin forwards requests to the Cloudflare AI API using credentials in `.dev.vars` (gitignored):
+  ```ini
+  CLOUDFLARE_ACCOUNT_ID=your-account-id
+  CLOUDFLARE_API_TOKEN=your-workers-ai-api-token
+  ```
+  Without these, `/api/ai/*` returns `503 ai-unavailable` and the rest of the app works unchanged.
+- **Voice:** browser `SpeechRecognition` is used when available; browsers without it record audio and fall back to Whisper STT (`/api/ai/transcribe`). Replies are spoken via Aura-2 TTS (`/api/ai/tts`, cached by text hash in D1) with a browser `speechSynthesis` fallback.
+
 ## Verifying locally (Miniflare)
 
 ```bash
@@ -71,3 +84,4 @@ node scripts/smoke-test.mjs http://127.0.0.1:8787
 | Curated/submission metadata | `audio_entries`, `audio_submissions` | `key = lang:kind:id`, `sid`, `file`, `mime`, ... |
 | Curated & submitted audio bytes | `audio_blobs` | `key = audio/<filename>` |
 | Pre-generated TTS WAVs | `audio_blobs` | `key = tts/<lang>/<sha256(lang:text)>.wav` |
+| Cached Sabi AI reply audio | `audio_blobs` | `key = ai-tts/<speaker>/<sha256(text)>.mp3` |

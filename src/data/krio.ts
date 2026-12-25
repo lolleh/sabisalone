@@ -1,4 +1,4 @@
-import type { Word, Sentence } from "@/lib/types"
+import type { Word, Sentence } from "../lib/types"
 
 export const krioWords: Word[] = [
   { id: "kr-1", source: "Hello", target: "Kushɛ", category: "Greetings & Expressions" },

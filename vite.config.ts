@@ -5,6 +5,17 @@ import os from 'os'
 import fs from 'fs'
 import { execFile, spawn } from 'child_process'
 import { promisify } from 'util'
+import {
+  AI_CHAT_MODEL,
+  AI_STT_MODEL,
+  AI_TTS_MODEL,
+  AI_TTS_SPEAKER,
+  MAX_AI_MESSAGE_CHARS,
+  MAX_AI_TTS_CHARS,
+  buildChatMessages,
+  parseAiStreamChunk,
+  type AiChatMessage,
+} from './src/lib/ai-shared'
 import crypto from 'crypto'
 
 const execFileAsync = promisify(execFile)
@@ -732,8 +743,197 @@ function localTts(): Plugin {
   }
 }
 
+function loadDevVars(): Record<string, string> {
+  const vars: Record<string, string> = {}
+  try {
+    const raw = fs.readFileSync(path.resolve(__dirname, '.dev.vars'), 'utf8')
+    for (const line of raw.split(/\r?\n/)) {
+      const match = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/)
+      if (!match) continue
+      vars[match[1]] = match[2].replace(/^['"]|['"]$/g, '')
+    }
+  } catch {
+    // .dev.vars is optional; fall back to process.env.
+  }
+  return vars
+}
+
+function aiPlugin(): Plugin {
+  const devVars = loadDevVars()
+  const accountId = devVars.CLOUDFLARE_ACCOUNT_ID || process.env.CLOUDFLARE_ACCOUNT_ID || ''
+  const apiToken = devVars.CLOUDFLARE_API_TOKEN || process.env.CLOUDFLARE_API_TOKEN || ''
+  const chatModel = devVars.AI_CHAT_MODEL || process.env.AI_CHAT_MODEL || AI_CHAT_MODEL
+  const sttModel = devVars.AI_STT_MODEL || process.env.AI_STT_MODEL || AI_STT_MODEL
+  const ttsModel = devVars.AI_TTS_MODEL || process.env.AI_TTS_MODEL || AI_TTS_MODEL
+  const ttsSpeaker = devVars.AI_TTS_SPEAKER || process.env.AI_TTS_SPEAKER || AI_TTS_SPEAKER
+  const apiBase = `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run`
+
+  const headers = () => ({
+    Authorization: `Bearer ${apiToken}`,
+    'Content-Type': 'application/json',
+  })
+
+  const middleware = async (
+    req: { url?: string; method?: string; headers: Record<string, string | string[] | undefined> },
+    res: {
+      statusCode: number
+      setHeader: (name: string, value: string) => void
+      write: (chunk: string | Buffer) => void
+      end: (body?: string | Buffer) => void
+    },
+    next: () => void,
+  ) => {
+    const url = new URL(req.url || '/', 'http://localhost')
+    if (!url.pathname.startsWith('/api/ai/')) return next()
+    if (req.method !== 'POST') {
+      res.statusCode = 405
+      res.end('Method not allowed')
+      return
+    }
+    if (!accountId || !apiToken) {
+      res.statusCode = 503
+      res.setHeader('Content-Type', 'application/json')
+      res.end(JSON.stringify({
+        error: 'ai-unavailable',
+        message: 'Set CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN in .dev.vars to use Sabi AI locally.',
+      }))
+      return
+    }
+
+    const chunks: Buffer[] = []
+    for await (const chunk of req as unknown as AsyncIterable<Buffer | string>) {
+      chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk))
+    }
+    const rawBody = Buffer.concat(chunks)
+
+    try {
+      if (url.pathname === '/api/ai/chat') {
+        const payload = JSON.parse(rawBody.toString('utf8') || '{}')
+        const question = typeof payload.message === 'string' ? payload.message.trim() : ''
+        if (!question || question.length > MAX_AI_MESSAGE_CHARS) {
+          res.statusCode = 400
+          res.setHeader('Content-Type', 'application/json')
+          res.end(JSON.stringify({ error: 'invalid-message' }))
+          return
+        }
+        const messages = buildChatMessages(
+          Array.isArray(payload.history) ? payload.history as AiChatMessage[] : [],
+          question,
+          typeof payload.language === 'string' ? payload.language : undefined,
+        )
+        const upstream = await fetch(`${apiBase}/${chatModel}`, {
+          method: 'POST',
+          headers: headers(),
+          body: JSON.stringify({ messages, stream: true }),
+        })
+        if (!upstream.ok || !upstream.body) {
+          res.statusCode = 502
+          res.setHeader('Content-Type', 'application/json')
+          res.end(JSON.stringify({ error: 'ai-failed', message: await upstream.text() }))
+          return
+        }
+        res.statusCode = 200
+        res.setHeader('Content-Type', 'text/plain; charset=utf-8')
+        res.setHeader('Cache-Control', 'no-store')
+        const reader = upstream.body.getReader()
+        const decoder = new TextDecoder()
+        let buffer = ''
+        while (true) {
+          const { value, done } = await reader.read()
+          if (done) {
+            const tail = parseAiStreamChunk(buffer)
+            if (tail) res.end(tail)
+            else res.end()
+            return
+          }
+          buffer += decoder.decode(value, { stream: true })
+          const lines = buffer.split(/\r?\n/)
+          buffer = lines.pop() || ''
+          let out = ''
+          for (const line of lines) out += parseAiStreamChunk(line)
+          if (out) res.write(out)
+        }
+      }
+
+      if (url.pathname === '/api/ai/tts') {
+        const payload = JSON.parse(rawBody.toString('utf8') || '{}')
+        const text = typeof payload.text === 'string' ? payload.text.trim().slice(0, MAX_AI_TTS_CHARS) : ''
+        if (!text) {
+          res.statusCode = 400
+          res.end('Missing text')
+          return
+        }
+        const speaker = typeof payload.speaker === 'string' && /^[a-z]+$/i.test(payload.speaker) ? payload.speaker : ttsSpeaker
+        const upstream = await fetch(`${apiBase}/${ttsModel}`, {
+          method: 'POST',
+          headers: headers(),
+          body: JSON.stringify({ text, speaker, encoding: 'mp3' }),
+        })
+        if (!upstream.ok) {
+          res.statusCode = 502
+          res.end('Speech synthesis failed')
+          return
+        }
+        res.statusCode = 200
+        res.setHeader('Content-Type', 'audio/mpeg')
+        res.setHeader('Cache-Control', 'public, max-age=86400')
+        res.end(Buffer.from(await upstream.arrayBuffer()))
+        return
+      }
+
+      if (url.pathname === '/api/ai/transcribe') {
+        const contentType = String(req.headers['content-type'] || '')
+        const request = new Request('http://localhost/api/ai/transcribe', {
+          method: 'POST',
+          headers: { 'content-type': contentType },
+          body: rawBody,
+        })
+        const form = await request.formData()
+        const file = form.get('audio')
+        if (!(file instanceof File)) {
+          res.statusCode = 400
+          res.end('Missing audio')
+          return
+        }
+        const b64 = Buffer.from(await file.arrayBuffer()).toString('base64')
+        const language = String(form.get('language') || '')
+        const input: Record<string, unknown> = { audio: b64, task: 'transcribe' }
+        if (language && language !== 'krio' && /^[a-z]{2}$/i.test(language)) input.language = language.toLowerCase()
+        const upstream = await fetch(`${apiBase}/${sttModel}`, {
+          method: 'POST',
+          headers: headers(),
+          body: JSON.stringify(input),
+        })
+        if (!upstream.ok) {
+          res.statusCode = 502
+          res.end('Transcription failed')
+          return
+        }
+        const data = await upstream.json() as { result?: { text?: string }; text?: string }
+        res.statusCode = 200
+        res.setHeader('Content-Type', 'application/json')
+        res.end(JSON.stringify({ text: (data.result?.text || data.text || '').trim() }))
+        return
+      }
+
+      res.statusCode = 404
+      res.end('Not found')
+    } catch (err) {
+      res.statusCode = 502
+      res.setHeader('Content-Type', 'application/json')
+      res.end(JSON.stringify({ error: 'ai-failed', message: err instanceof Error ? err.message : 'AI request failed' }))
+    }
+  }
+
+  return {
+    name: 'sabi-ai',
+    configureServer(server) { server.middlewares.use(middleware as never) },
+    configurePreviewServer(server) { server.middlewares.use(middleware as never) },
+  }
+}
+
 export default defineConfig({
-  plugins: [react(), localTts(), audioDbPlugin()],
+  plugins: [react(), localTts(), audioDbPlugin(), aiPlugin()],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, 'src'),

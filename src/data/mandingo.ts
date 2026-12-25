@@ -1,4 +1,4 @@
-import type { Word, Sentence } from "@/lib/types"
+import type { Word, Sentence } from "../lib/types"
 
 export const mandingoWords: Word[] = [
   // Greetings & Expressions

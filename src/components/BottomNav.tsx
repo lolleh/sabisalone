@@ -26,6 +26,7 @@ const ITEMS: NavItem[] = [
     match: (p) => isPath(p, ["/quiz"]) || (p.startsWith("/language/") && p.endsWith("/quiz")),
   },
   { href: "/saved", label: "Saved", key: "saved", match: (p) => isPath(p, ["/saved"]) },
+  { href: "/ai", label: "SabiAI", key: "ai", match: (p) => isPath(p, ["/ai"]) },
 ]
 
 export function BottomNav() {

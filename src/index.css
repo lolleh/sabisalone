@@ -183,9 +183,9 @@ body {
 /* ---------- Bottom nav ---------- */
 .bottom-nav {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 4px;
-  padding: 10px 10px calc(14px + env(safe-area-inset-bottom));
+  padding: 8px 6px calc(12px + env(safe-area-inset-bottom));
   background: #FFFDF8;
   border-top: 1px solid rgba(2,62,37,0.1);
   flex: none;
@@ -196,10 +196,10 @@ body {
   align-items: center;
   gap: 4px;
   min-width: 0;
-  padding: 8px 4px;
+  padding: 8px 2px;
   border-radius: 14px;
   color: rgba(23,40,32,0.45);
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 600;
   transition: color 0.18s ease, background 0.18s ease, transform 0.18s ease;
 }

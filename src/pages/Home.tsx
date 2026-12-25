@@ -55,6 +55,21 @@ export default function Home() {
           />
         </Link>
 
+        {/* Featured AI tutor entry */}
+        <Link
+          to="/ai"
+          className="mx-3 mt-1 flex h-[34px] shrink-0 items-center justify-between rounded-xl bg-gradient-to-r from-[#023E25] to-[#0a5a32] px-3 text-st-cream shadow-sm"
+        >
+          <span className="flex items-center gap-2 text-[11px] font-extrabold">
+            <svg viewBox="0 0 24 24" className="h-4 w-4 fill-st-gold" aria-hidden="true">
+              <path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z" />
+            </svg>
+            Ask Sabi AI
+            <span className="font-semibold text-st-cream/75">· chat &amp; voice tutor</span>
+          </span>
+          <span className="text-[13px] font-bold text-st-gold" aria-hidden="true">&rsaquo;</span>
+        </Link>
+
         {/* Our Modules */}
         <section className="flex min-h-0 flex-1 flex-col px-3 pt-1">
           <div className="mb-0.5 flex items-end justify-between pl-2 pr-1">
