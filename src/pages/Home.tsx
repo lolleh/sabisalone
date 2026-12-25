@@ -2,7 +2,6 @@ import { useEffect, useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { CategoryArt, SabiAiLogo, type CategoryKind } from "@/components/Illustrations"
 import sabisaloneLogo from "@/assets/sabisalone-logo-wide.png"
-import homeHero from "@/assets/home-hero.png"
 import freetownCottonTree from "@/assets/hero-slides/freetown-cotton-tree.jpeg"
 import kabala from "@/assets/hero-slides/Kabala.jpeg"
 import kailahun from "@/assets/hero-slides/Kailahun.jpeg"
@@ -30,7 +29,6 @@ const modules: ModuleCard[] = [
 ]
 
 const heroSlides = [
-  { src: homeHero, alt: "Every Tribe Has a Story - Sierra Leone cultures", fit: "object-cover" as const, position: "object-center" },
   { src: freetownCottonTree, alt: "Freetown Cotton Tree, Sierra Leone", fit: "object-cover" as const, position: "object-center" },
   { src: kabala, alt: "Kabala, Sierra Leone", fit: "object-cover" as const, position: "object-center" },
   { src: kailahun, alt: "Kailahun, Sierra Leone", fit: "object-cover" as const, position: "object-center" },
