@@ -237,7 +237,7 @@ export default function Home() {
                 to={m.to}
                 className={`flex min-h-0 items-center gap-2 overflow-hidden rounded-2xl ${m.bg} ${m.text} px-3 py-1 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:flex-col sm:items-start sm:justify-center sm:gap-2 sm:px-4`}
               >
-                <CategoryArt kind={m.kind} className="h-[clamp(38px,6dvh,68px)] w-[clamp(38px,6dvh,68px)] shrink-0" />
+                <CategoryArt kind={m.kind} className="h-[clamp(46px,7.5dvh,84px)] w-[clamp(46px,7.5dvh,84px)] shrink-0" />
                 <div className="min-w-0 flex-1">
                   <h3 className="text-[clamp(11px,1.6dvh,16px)] font-extrabold leading-tight">{m.name}</h3>
                   <p className="mt-0.5 text-[clamp(9px,1.2dvh,13px)] font-semibold leading-[1.15] opacity-90">
