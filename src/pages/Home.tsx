@@ -137,18 +137,18 @@ export default function Home() {
   }, [])
 
   return (
-    <div className="flex h-full min-h-full flex-col overflow-hidden bg-st-cream">
+    <div className="flex min-h-full flex-col bg-st-cream">
       {/* Top app bar */}
-      <div className="flex h-[88px] shrink-0 items-center bg-[#FCF5EA] px-6">
-        <div className="flex w-full items-center justify-between gap-2">
-          <img src={sabisaloneLogo} alt="SabiSalone" className="h-[72px] w-auto shrink-0 object-contain" />
+      <div className="flex shrink-0 items-center bg-[#FCF5EA] px-4 py-2 sm:px-6">
+        <div className="flex w-full items-center justify-between gap-3">
+          <img src={sabisaloneLogo} alt="SabiSalone" className="h-14 w-auto shrink-0 object-contain sm:h-[72px]" />
           <form
             onSubmit={(e) => {
               e.preventDefault()
               const q = search.trim()
               if (q) navigate(`/languages?q=${encodeURIComponent(q)}`)
             }}
-            className="flex min-w-0 max-w-[210px] flex-1 items-center gap-2 rounded-full border border-st-green/15 bg-white px-3 py-2 shadow-sm"
+            className="flex min-w-0 max-w-[240px] flex-1 items-center gap-2 rounded-full border border-st-green/15 bg-white px-3 py-2 shadow-sm sm:max-w-sm"
           >
             <svg className="h-4 w-4 shrink-0 text-st-green/60" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2} aria-hidden="true">
               <circle cx="11" cy="11" r="7" />
@@ -160,15 +160,15 @@ export default function Home() {
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search..."
               aria-label="Search tribes"
-              className="w-full min-w-0 bg-transparent text-[11px] font-semibold text-st-ink outline-none placeholder:text-st-muted/70"
+              className="w-full min-w-0 bg-transparent text-[12px] font-semibold text-st-ink outline-none placeholder:text-st-muted/70 sm:text-sm"
             />
           </form>
         </div>
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col bg-st-cream">
+      <div className="flex flex-1 flex-col bg-st-cream">
         {/* Hero */}
-        <Link to="/languages" className="relative mx-2.5 block h-[180px] shrink-0 overflow-hidden rounded-[22px] bg-[#023E25]">
+        <Link to="/languages" className="relative mx-3 block h-[180px] shrink-0 overflow-hidden rounded-[22px] bg-[#023E25] sm:mx-4 sm:h-[260px] md:h-[340px]">
           {heroSlides.map((slide, i) => (
             <img
               key={slide.alt}
@@ -182,17 +182,17 @@ export default function Home() {
           {!heroSlides[heroIndex].baked && heroSlides[heroIndex].theme && (
             <>
               <div className={`absolute inset-0 bg-gradient-to-r ${heroSlides[heroIndex].theme.gradient}`} />
-              <div className="relative z-10 flex h-full flex-col justify-center px-5">
-                <p className={`text-[10px] font-extrabold uppercase tracking-[0.18em] ${heroSlides[heroIndex].theme.kicker}`}>SabiSalone</p>
-                <h2 className={`mt-1 max-w-[220px] text-[24px] font-extrabold leading-[1.05] tracking-tight ${heroSlides[heroIndex].theme.title}`}>
+              <div className="relative z-10 flex h-full flex-col justify-center px-5 sm:px-8">
+                <p className={`text-[10px] font-extrabold uppercase tracking-[0.18em] sm:text-xs ${heroSlides[heroIndex].theme.kicker}`}>SabiSalone</p>
+                <h2 className={`mt-1 max-w-[260px] text-[24px] font-extrabold leading-[1.05] tracking-tight sm:max-w-md sm:text-4xl md:text-5xl ${heroSlides[heroIndex].theme.title}`}>
                   Every Tribe
                   <br />
                   Has a Story
                 </h2>
-                <p className={`mt-1.5 max-w-[210px] text-[10px] font-semibold leading-snug ${heroSlides[heroIndex].theme.body}`}>
+                <p className={`mt-1.5 max-w-[240px] text-[10px] font-semibold leading-snug sm:mt-3 sm:max-w-md sm:text-sm md:text-base ${heroSlides[heroIndex].theme.body}`}>
                   Explore the rich cultures of Sierra Leone
                 </p>
-                <span className={`mt-3 inline-flex w-fit items-center rounded-full px-4 py-1.5 text-[11px] font-extrabold shadow-sm ${heroSlides[heroIndex].theme.button}`}>
+                <span className={`mt-3 inline-flex w-fit items-center rounded-full px-4 py-1.5 text-[11px] font-extrabold shadow-sm sm:mt-5 sm:px-6 sm:py-2.5 sm:text-sm ${heroSlides[heroIndex].theme.button}`}>
                   Start Learning
                 </span>
               </div>
@@ -212,10 +212,10 @@ export default function Home() {
         {/* Featured AI tutor entry */}
         <Link
           to="/ai"
-          className="mx-3 mt-1 flex h-[34px] shrink-0 items-center justify-between rounded-xl bg-gradient-to-r from-[#023E25] to-[#0a5a32] px-3 text-st-cream shadow-sm"
+          className="mx-3 mt-2 flex shrink-0 items-center justify-between rounded-xl bg-gradient-to-r from-[#023E25] to-[#0a5a32] px-4 py-2.5 text-st-cream shadow-sm sm:mx-4 sm:mt-3"
         >
-          <span className="flex items-center gap-2 text-[11px] font-extrabold">
-            <SabiAiLogo className="h-7 w-7 shrink-0" />
+          <span className="flex items-center gap-2 text-[12px] font-extrabold sm:text-sm">
+            <SabiAiLogo className="h-7 w-7 shrink-0 sm:h-8 sm:w-8" />
             Ask Sabi AI
             <span className="font-semibold text-st-cream/75">· chat &amp; voice tutor</span>
           </span>
@@ -223,24 +223,24 @@ export default function Home() {
         </Link>
 
         {/* Our Modules */}
-        <section className="flex min-h-0 flex-1 flex-col px-3 pt-1">
-          <div className="mb-0.5 flex items-end justify-between pl-2 pr-1">
-            <h2 className="text-[15px] font-extrabold tracking-tight text-st-green">Our Modules</h2>
-            <Link to="/explore" className="text-[12px] font-bold text-st-green">
+        <section className="flex flex-col px-3 pt-3 sm:px-4 sm:pt-4">
+          <div className="mb-2 flex items-end justify-between pl-1 pr-1">
+            <h2 className="text-[16px] font-extrabold tracking-tight text-st-green sm:text-xl">Our Modules</h2>
+            <Link to="/explore" className="text-[12px] font-bold text-st-green sm:text-sm">
               See All <span aria-hidden="true">&rsaquo;</span>
             </Link>
           </div>
-          <div className="grid min-h-0 flex-1 grid-cols-2 grid-rows-3 gap-1.5 content-stretch">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-6">
             {modules.map((m) => (
               <Link
                 key={m.name}
                 to={m.to}
-                className={`flex min-h-0 items-center gap-2 rounded-2xl ${m.bg} ${m.text} px-3 py-1 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md`}
+                className={`flex min-h-[76px] items-center gap-3 rounded-2xl ${m.bg} ${m.text} px-3 py-3 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:min-h-[96px] sm:flex-col sm:items-start sm:justify-center sm:gap-2 sm:px-4`}
               >
-                <CategoryArt kind={m.kind} className="h-8 w-8 shrink-0" />
+                <CategoryArt kind={m.kind} className="h-9 w-9 shrink-0 sm:h-10 sm:w-10" />
                 <div className="min-w-0 flex-1">
-                  <h3 className="text-[12px] font-extrabold leading-tight">{m.name}</h3>
-                  <p className="mt-0.5 text-[9.5px] font-semibold leading-[1.15] opacity-90">
+                  <h3 className="text-[12px] font-extrabold leading-tight sm:text-sm">{m.name}</h3>
+                  <p className="mt-0.5 text-[9.5px] font-semibold leading-[1.15] opacity-90 sm:text-[11px]">
                     {m.line1}<br />{m.line2}
                   </p>
                 </div>
