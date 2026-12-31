@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import { Link, useParams } from "react-router-dom"
 import { getLanguage } from "@/data"
 import { recordAnswer, recordSession } from "@/lib/storage"
@@ -10,9 +10,12 @@ export default function QuizPage() {
   const [done, setDone] = useState(false)
   const [score, setScore] = useState(0)
 
-  if (!lang || !slug) return <p className="px-5 py-16 text-center text-sm text-st-muted">Language not found</p>
+  const words = useMemo(() => {
+    if (!lang) return []
+    return [...lang.words].sort(() => Math.random() - 0.5).slice(0, 10)
+  }, [lang])
 
-  const words = [...lang.words].sort(() => Math.random() - 0.5).slice(0, 10)
+  if (!lang || !slug) return <p className="px-5 py-16 text-center text-sm text-st-muted">Language not found</p>
 
   const handleComplete = (correct: number, total: number) => {
     for (const w of words.slice(0, total)) {

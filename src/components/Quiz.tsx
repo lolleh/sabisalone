@@ -8,12 +8,11 @@ interface Props {
   onComplete: (correct: number, total: number) => void
 }
 
-export default function Quiz({ words, onComplete }: Props) {
+export default function Quiz({ words, lang, onComplete }: Props) {
   const [index, setIndex] = useState(0)
   const [options, setOptions] = useState<Word[]>([])
   const [selected, setSelected] = useState<string | null>(null)
   const [score, setScore] = useState(0)
-  const [done, setDone] = useState(false)
 
   const current = words[index]
 
@@ -24,19 +23,10 @@ export default function Quiz({ words, onComplete }: Props) {
     setSelected(null)
   }, [index, current])
 
-  if (done || !current) {
+  if (!current) {
     return (
       <div className="flex flex-col items-center gap-4 py-12">
-        <p className="text-2xl font-extrabold text-st-green">Quiz Complete!</p>
-        <p className="text-base font-semibold text-st-muted">
-          {score} / {words.length} correct
-        </p>
-        <button
-          onClick={() => onComplete(score, words.length)}
-          className="rounded-xl bg-st-green px-6 py-3 text-sm font-bold text-st-cream hover:bg-st-green-2"
-        >
-          Finish
-        </button>
+        <p className="text-sm font-semibold text-st-muted">No quiz questions available.</p>
       </div>
     )
   }
@@ -49,7 +39,6 @@ export default function Quiz({ words, onComplete }: Props) {
 
   const next = () => {
     if (index + 1 >= words.length) {
-      setDone(true)
       onComplete(score, words.length)
     } else {
       setIndex((i) => i + 1)
