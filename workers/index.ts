@@ -75,6 +75,25 @@ function json(payload: unknown, status = 200, extraHeaders: HeadersInit = {}): R
   })
 }
 
+// Capacitor can serve the bundled web app from https://localhost, so API audio
+// requests may be cross-origin. Reflect the origin so credentials and audio
+// blobs are readable from both the deployed site and the native shell.
+function withCors(response: Response, request: Request): Response {
+  const origin = request.headers.get('Origin')
+  const headers = new Headers(response.headers)
+  headers.set('Access-Control-Allow-Origin', origin || '*')
+  headers.set('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS')
+  headers.set('Access-Control-Allow-Headers', 'Content-Type, Authorization')
+  headers.set('Access-Control-Expose-Headers', 'Content-Type, Content-Length')
+  if (origin) headers.set('Access-Control-Allow-Credentials', 'true')
+  headers.set('Vary', 'Origin')
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  })
+}
+
 function parseCookies(header: string | null): Record<string, string> {
   const out: Record<string, string> = {}
   for (const part of (header || '').split(';')) {
@@ -687,7 +706,10 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url)
     if (url.pathname.startsWith('/api/')) {
-      return handleApi(request, env, url)
+      if (request.method === 'OPTIONS') {
+        return withCors(new Response(null, { status: 204 }), request)
+      }
+      return withCors(await handleApi(request, env, url), request)
     }
     const asset = await env.ASSETS.fetch(request)
     if (asset.status === 404) {

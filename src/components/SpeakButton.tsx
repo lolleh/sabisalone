@@ -8,6 +8,14 @@ interface Props {
   kind?: "word" | "sentence"
 }
 
+// The native Capacitor shell may serve bundled assets from https://localhost,
+// where relative /api/* paths would resolve to the local asset server instead
+// of the Worker that holds the audio clips.
+const API_BASE =
+  typeof location !== "undefined" && location.hostname === "localhost"
+    ? "https://sabisalone.lollehvambaa.workers.dev"
+    : ""
+
 const VOICE_LANG_MAP: Record<string, string[]> = {
   mende: ["men-SL", "men"],
   temne: ["tem-SL", "tem"],
@@ -186,9 +194,10 @@ export default function SpeakButton({ text, lang, label, audioId, kind }: Props)
     if (!audioId || !lang || !kind) return "none"
     try {
       const params = new URLSearchParams({ lang, id: audioId, kind })
-      const res = await fetch(`/api/audio/resolve?${params}`)
+      const res = await fetch(`${API_BASE}/api/audio/resolve?${params}`)
       if (res.status === 404) return "none"
       if (!res.ok) return false
+      if (!(res.headers.get("content-type") || "").toLowerCase().startsWith("audio/")) return "none"
       if (runRef.current !== run) return false
       return await playAudioBlob(await res.blob(), run, unlocked)
     } catch {
@@ -199,8 +208,9 @@ export default function SpeakButton({ text, lang, label, audioId, kind }: Props)
   const playFallback = useCallback(async (speakText: string, run: number, unlocked?: HTMLAudioElement | null): Promise<boolean> => {
     try {
       const params = new URLSearchParams({ text: speakText, lang: lang || "" })
-      const res = await fetch(`/api/tts?${params}`)
+      const res = await fetch(`${API_BASE}/api/tts?${params}`)
       if (!res.ok) return false
+      if (!(res.headers.get("content-type") || "").toLowerCase().startsWith("audio/")) return false
       if (runRef.current !== run) return false
       return await playAudioBlob(await res.blob(), run, unlocked)
     } catch {

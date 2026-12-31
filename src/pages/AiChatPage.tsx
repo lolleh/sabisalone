@@ -90,6 +90,19 @@ export default function AiChatPage() {
     localStorage.setItem(LANG_KEY, chatLang)
   }, [chatLang])
 
+  useEffect(() => {
+    const vv = window.visualViewport
+    if (!vv) return
+    const onResize = () => {
+      requestAnimationFrame(() => {
+        inputRef.current?.scrollIntoView({ block: "nearest" })
+        if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight
+      })
+    }
+    vv.addEventListener("resize", onResize)
+    return () => vv.removeEventListener("resize", onResize)
+  }, [])
+
   const stopSpeech = useCallback(() => {
     if (audioRef.current) {
       audioRef.current.pause()
@@ -391,6 +404,12 @@ export default function AiChatPage() {
             rows={1}
             value={input}
             onChange={(e) => setInput(e.target.value)}
+            onFocus={() => {
+              setTimeout(() => {
+                inputRef.current?.scrollIntoView({ block: "nearest" })
+                if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight
+              }, 250)
+            }}
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey) {
                 e.preventDefault()

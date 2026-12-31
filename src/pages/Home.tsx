@@ -9,6 +9,7 @@ import kailahun from "@/assets/hero-slides/Kailahun.jpeg"
 import kenema from "@/assets/hero-slides/Kenema.jpeg"
 import kono from "@/assets/hero-slides/Kono.jpeg"
 import makeni from "@/assets/hero-slides/Makeni.jpeg"
+import mtcaLogo from "@/assets/mtca-logo.png"
 
 type ModuleCard = {
   name: string
@@ -250,18 +251,25 @@ export default function Home() {
         </section>
 
         {/* Beauty banner */}
-        <section className="mx-3 mb-1.5 mt-1.5 flex h-[clamp(30px,4.5dvh,52px)] shrink-0 flex-col justify-center overflow-hidden rounded-2xl bg-[#FAE7BF] px-3">
-          <div className="flex items-center justify-center">
-            <svg viewBox="0 0 300 40" className="h-[clamp(14px,2.2dvh,26px)] w-full" aria-hidden="true">
-              <circle cx="70" cy="20" r="14" fill="#015327" />
-              <path d="M70 8 l2.4 6 6.8 0.7 -5.2 4.3 1.7 6.8 -5.7-3.6 -5.7 3.6 1.7-6.8 -5.2-4.3 6.8-0.7z" fill="#F1AE1E" />
-              <path d="M130 34 Q155 8 180 34 Z" fill="#B62B1F" />
-              <path d="M165 34 Q190 13 215 34 Z" fill="#0072C6" />
-              <circle cx="235" cy="19" r="13" fill="#1EB53A" />
-              <path d="M235 11v16M224 19h22" stroke="#FCF5EA" strokeWidth="2.2" />
-            </svg>
+        <section className="mx-3 mb-1.5 mt-1.5 flex h-[clamp(38px,5.5dvh,62px)] shrink-0 items-center justify-center gap-1 overflow-hidden rounded-2xl bg-[#FAE7BF] px-3">
+          <img
+            src={mtcaLogo}
+            alt="Ministry of Tourism and Cultural Affairs logo"
+            className="h-[clamp(28px,4.5dvh,48px)] w-auto shrink-0 object-contain"
+          />
+          <div className="min-w-0">
+            <div className="flex items-center justify-center">
+              <svg viewBox="0 0 300 40" className="h-[clamp(14px,2.2dvh,26px)] w-[clamp(140px,42vw,260px)]" aria-hidden="true">
+                <circle cx="70" cy="20" r="14" fill="#015327" />
+                <path d="M70 8 l2.4 6 6.8 0.7 -5.2 4.3 1.7 6.8 -5.7-3.6 -5.7 3.6 1.7-6.8 -5.2-4.3 6.8-0.7z" fill="#F1AE1E" />
+                <path d="M130 34 Q155 8 180 34 Z" fill="#B62B1F" />
+                <path d="M165 34 Q190 13 215 34 Z" fill="#0072C6" />
+                <circle cx="235" cy="19" r="13" fill="#1EB53A" />
+                <path d="M235 11v16M224 19h22" stroke="#FCF5EA" strokeWidth="2.2" />
+              </svg>
+            </div>
+            <p className="text-center text-[clamp(8px,1.1dvh,12px)] font-extrabold leading-none text-st-green">The Beauty of Sierra Leone</p>
           </div>
-          <p className="text-center text-[clamp(8px,1.1dvh,12px)] font-extrabold leading-none text-st-green">The Beauty of Sierra Leone</p>
         </section>
       </div>
     </div>
