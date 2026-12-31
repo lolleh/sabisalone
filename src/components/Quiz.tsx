@@ -2,10 +2,16 @@ import { useState, useEffect } from "react"
 import type { Word } from "@/lib/types"
 import SpeakButton from "./SpeakButton"
 
+export interface QuizAnswer {
+  word: Word
+  picked: Word
+  correct: boolean
+}
+
 interface Props {
   words: Word[]
   lang: string
-  onComplete: (correct: number, total: number) => void
+  onComplete: (correct: number, total: number, answers: QuizAnswer[]) => void
 }
 
 export default function Quiz({ words, lang, onComplete }: Props) {
@@ -13,6 +19,7 @@ export default function Quiz({ words, lang, onComplete }: Props) {
   const [options, setOptions] = useState<Word[]>([])
   const [selected, setSelected] = useState<string | null>(null)
   const [score, setScore] = useState(0)
+  const [answers, setAnswers] = useState<QuizAnswer[]>([])
 
   const current = words[index]
 
@@ -34,12 +41,14 @@ export default function Quiz({ words, lang, onComplete }: Props) {
   const handleSelect = (word: Word) => {
     if (selected) return
     setSelected(word.id)
-    if (word.id === current.id) setScore((s) => s + 1)
+    const correct = word.id === current.id
+    if (correct) setScore((s) => s + 1)
+    setAnswers((prev) => [...prev, { word: current, picked: word, correct }])
   }
 
   const next = () => {
     if (index + 1 >= words.length) {
-      onComplete(score, words.length)
+      onComplete(score, words.length, answers)
     } else {
       setIndex((i) => i + 1)
     }
