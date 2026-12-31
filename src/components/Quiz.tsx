@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react"
 import type { Word } from "@/lib/types"
-import SpeakButton from "./SpeakButton"
 
 export interface QuizAnswer {
   word: Word
@@ -14,7 +13,7 @@ interface Props {
   onComplete: (correct: number, total: number, answers: QuizAnswer[]) => void
 }
 
-export default function Quiz({ words, lang, onComplete }: Props) {
+export default function Quiz({ words, onComplete }: Props) {
   const [index, setIndex] = useState(0)
   const [options, setOptions] = useState<Word[]>([])
   const [selected, setSelected] = useState<string | null>(null)
@@ -61,19 +60,14 @@ export default function Quiz({ words, lang, onComplete }: Props) {
       </p>
       <p className="text-center text-xl font-extrabold text-st-green">What is "{current.source}"?</p>
 
-      {selected && (
-        <SpeakButton text={current.target} lang={lang} audioId={current.id} kind="word" />
-      )}
-
       <div className="grid w-full max-w-md grid-cols-2 gap-3">
         {options.map((opt) => {
-          const isCorrect = opt.id === current.id
           const isSelected = selected === opt.id
           let cls = "rounded-xl border-2 p-4 text-center text-lg font-semibold transition cursor-pointer"
           if (isSelected) {
-            cls += isCorrect ? " border-st-green bg-st-green-soft text-st-green" : " border-st-red bg-red-50 text-st-red"
-          } else if (selected && isCorrect) {
-            cls += " border-st-green bg-st-green-soft text-st-green"
+            cls += " border-st-gold bg-st-cream text-st-green"
+          } else if (selected) {
+            cls += " border-st-gold/10 bg-white text-st-muted"
           } else {
             cls += " border-st-gold/20 bg-white text-st-ink hover:border-st-green"
           }
